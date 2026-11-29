@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  App-facing HTTP contracts with an Echo-backed runtime for GoForj applications.
+  Fast HTTP routing, middleware, and WebSockets for Go.
 </p>
 
 <p align="center">
