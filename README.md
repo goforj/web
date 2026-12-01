@@ -302,7 +302,7 @@ Whiskers in every panel show the observed sample minimum and maximum. The first 
 
 Bars are scaled independently within each panel, and small differences should not be treated as rankings. These are microbenchmarks and loopback ceilings, not production capacity forecasts.
 
-Measured with `go1.26.10` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `639d5395c2e5`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:fd882596e78512700d851a3d32b9ce8b17fa2a2485bccb8307a0d2dd9eaed18d`. Dependencies: net/http go1.26.10, GoForj Web local checkout, Echo v5.4.4, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0.
+Measured with `go1.26.10` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `b266e14c1797`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:2f6f768e9a124ac5840530c94182e1661f2f8200e2e3ddc3ec45f4fc4d8c9536`. Dependencies: net/http go1.26.10, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0.
 
 Fiber is omitted because its `fasthttp` engine is not directly comparable in this shared `net/http` suite. See the [benchmark methodology](docs/bench/README.md) and [recorded sample rows](docs/bench/benchmarks_rows.json).
 
