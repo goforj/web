@@ -57,11 +57,6 @@ import (
 
 // main serves the application over HTTP.
 func main() {
-	log.Fatal(http.ListenAndServe(":8080", routes()))
-}
-
-// routes registers the endpoints and middleware shared by the server and tests.
-func routes() http.Handler {
 	adapter := echoweb.New()
 	router := adapter.Router()
 
@@ -84,7 +79,7 @@ func routes() http.Handler {
 		})
 	})
 
-	return adapter
+	log.Fatal(http.ListenAndServe(":8080", adapter))
 }
 ```
 
