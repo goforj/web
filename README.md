@@ -216,7 +216,7 @@ func TestHealthHandler(t *testing.T) {
 
 ### Check an OpenAPI contract
 
-Validate a response from any `http.Handler` against a self-contained OpenAPI JSON document. Pass your handler and document bytes to a normal Go test helper:
+Validate a response from any `http.Handler` against a self-contained OpenAPI JSON or YAML document. Pass your handler and document bytes to a normal Go test helper:
 
 ```go
 func checkUserResponse(t *testing.T, handler http.Handler, spec []byte) {
@@ -230,13 +230,13 @@ func checkUserResponse(t *testing.T, handler http.Handler, spec []byte) {
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
-	if err := contract.ValidateResponse(req, rec); err != nil {
+	if err := contract.ValidateResponse(req, rec.Result()); err != nil {
 		t.Fatal(err)
 	}
 }
 ```
 
-Reuse the loaded contract across cases. Supply the fixtures and credentials your application needs, and assert the specific status each case should return. The contract check accepts any response documented for the matched operation, including documented errors.
+Reuse the loaded contract across cases. Pass an `*http.Response` from a recorder or an HTTP client. If the document declares a server URL, use that URL in the request used for validation. Assert the expected status separately when a test should accept only one of the operation's documented responses.
 
 ### Expose Prometheus metrics
 
@@ -1859,14 +1859,15 @@ fmt.Println(ctx.Param("id"), ctx.Query("expand"))
 
 #### <a id="webtest-newopenapicontract"></a>webtest.NewOpenAPIContract
 
-NewOpenAPIContract validates a self-contained OpenAPI document and prepares it for reuse across tests.
+NewOpenAPIContract loads and validates a self-contained OpenAPI JSON or YAML document.
+The returned contract can be reused across tests.
 
 #### <a id="webtest-openapicontract-validateresponse"></a>webtest.OpenAPIContract.ValidateResponse
 
-ValidateResponse checks a response recorded after the request ran through the handler under test.
-It checks the status against exact, range, and default responses. For ordinary responses it also
-checks documented headers, media type, and body schema. HEAD, 301, 304, 307, and 308 use status
-validation only. Callers can still use the recorder for their own assertions.
+ValidateResponse checks the documented status, headers, media type, and body schema.
+Pass the request that produced the response, using a server URL from the document when one is declared.
+HEAD and 304 responses are checked for status and headers. When validation reads a body successfully,
+it closes the original stream and replaces it with a readable copy. Each call requires its own response.
 <!-- api:embed:end -->
 
 ## Development
