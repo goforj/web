@@ -109,7 +109,7 @@ The quick start owns the `http.Server` directly to keep the first example small.
 | [`webmiddleware`](https://pkg.go.dev/github.com/goforj/web/webmiddleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
 | [`webprometheus`](https://pkg.go.dev/github.com/goforj/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
 | [`webindex`](https://pkg.go.dev/github.com/goforj/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
-| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Lightweight contexts for isolated handler tests. |
+| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Isolated handler tests and OpenAPI response checks. |
 
 ## Common workflows
 
@@ -210,6 +210,32 @@ func TestHealthHandler(t *testing.T) {
 	}
 }
 ```
+
+### Check an OpenAPI contract
+
+Build the App's spec before running its HTTP tests. For GoForj, run `forj build:api-index --strict` from the project root. Load `build/openapi.json` for the default App or `build/<app>/openapi.json` for a named App.
+
+Pass the App's assembled HTTP handler and generated spec bytes to a test helper like this:
+
+```go
+func checkUserResponse(t *testing.T, handler http.Handler, spec []byte) {
+	t.Helper()
+	contract, err := webtest.NewOpenAPIContract(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/users/42", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	if err := contract.ValidateResponse(req, rec); err != nil {
+		t.Fatal(err)
+	}
+}
+```
+
+Reuse the loaded contract across cases. Supply the fixtures and credentials your application needs, and assert the specific status each case should return. The contract check accepts any response documented for the matched operation, including documented errors.
 
 ### Expose Prometheus metrics
 
@@ -350,7 +376,7 @@ make bench-svg
 | **Prometheus** | [Default](#webprometheus-default) · [Handler](#webprometheus-handler) · [Metrics.Handler](#webprometheus-metrics-handler) · [Metrics.Middleware](#webprometheus-metrics-middleware) · [Middleware](#webprometheus-middleware) · [MustNew](#webprometheus-mustnew) · [New](#webprometheus-new) · [RunPushGatewayGatherer](#webprometheus-runpushgatewaygatherer) · [WriteGatheredMetrics](#webprometheus-writegatheredmetrics) |
 | **Route Reporting** | [BuildRouteEntries](#buildrouteentries) · [RenderRouteTable](#renderroutetable) |
 | **Routing** | [MountRouter](#mountrouter) · [NewRoute](#newroute) · [NewRouteGroup](#newroutegroup) · [NewWebSocketRoute](#newwebsocketroute) · [RegisterRoutes](#registerroutes) · [Route.Handler](#route-handler) · [Route.HandlerName](#route-handlername) · [Route.IsWebSocket](#route-iswebsocket) · [Route.Method](#route-method) · [Route.MiddlewareNames](#route-middlewarenames) · [Route.Middlewares](#route-middlewares) · [Route.Path](#route-path) · [Route.WebSocketHandler](#route-websockethandler) · [Route.WithMiddlewareNames](#route-withmiddlewarenames) · [RouteGroup.MiddlewareNames](#routegroup-middlewarenames) · [RouteGroup.Middlewares](#routegroup-middlewares) · [RouteGroup.RoutePrefix](#routegroup-routeprefix) · [RouteGroup.Routes](#routegroup-routes) · [RouteGroup.WithMiddlewareNames](#routegroup-withmiddlewarenames) |
-| **Testing** | [NewContext](#webtest-newcontext) |
+| **Testing** | [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) |
 
 
 ## API Reference
@@ -1829,6 +1855,17 @@ ctx := webtest.NewContext(req, nil, "/users/:id", webtest.PathParams{"id": "42"}
 fmt.Println(ctx.Param("id"), ctx.Query("expand"))
 // 42 roles
 ```
+
+#### <a id="webtest-newopenapicontract"></a>webtest.NewOpenAPIContract
+
+NewOpenAPIContract validates a self-contained OpenAPI document and prepares it for reuse across tests.
+
+#### <a id="webtest-openapicontract-validateresponse"></a>webtest.OpenAPIContract.ValidateResponse
+
+ValidateResponse checks a response recorded after the request ran through the handler under test.
+It checks the status against exact, range, and default responses. For ordinary responses it also
+checks documented headers, media type, and body schema. HEAD, 301, 304, 307, and 308 use status
+validation only. Callers can still use the recorder for their own assertions.
 <!-- api:embed:end -->
 
 ## Development
