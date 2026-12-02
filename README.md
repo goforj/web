@@ -19,6 +19,15 @@
 <!-- goforj:release-badges:end -->
 </p>
 
+<!-- goforj:navigation:start -->
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#choose-an-entry-point">Adapters</a> ·
+  <a href="#performance">Performance</a> ·
+  <a href="#api-index">API</a>
+</p>
+<!-- goforj:navigation:end -->
+
 `web` gives you routing, middleware, WebSockets, metrics, and testing tools for Go HTTP services.
 
 Write handlers with a small, consistent API. Use Echo directly when you need more control.
