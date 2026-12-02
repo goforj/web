@@ -96,7 +96,7 @@ The quick start owns the `http.Server` directly to keep the first example small.
 | Start with | Use it when |
 | --- | --- |
 | `echoweb.New()` and `router.GET(...)` | Routes are registered directly and your application owns the `http.Server`. |
-| `web.NewRouteGroup(...)` and `web.RegisterRoutes(...)` | Routes should be reusable declarations for reporting, indexing, or framework-managed App composition. |
+| `web.NewRouteGroup(...)` and `web.RegisterRoutes(...)` | Routes should be reusable declarations for grouped registration, reporting, and indexing. |
 | `echoweb.NewServer(...)` | The adapter should register route groups and own graceful HTTP shutdown. |
 | `echoweb.Wrap(engine)` | An existing Echo engine needs to expose the app-facing `web.Router` contract. |
 
@@ -213,9 +213,7 @@ func TestHealthHandler(t *testing.T) {
 
 ### Check an OpenAPI contract
 
-Build the App's spec before running its HTTP tests. For GoForj, run `forj build:api-index --strict` from the project root. Load `build/openapi.json` for the default App or `build/<app>/openapi.json` for a named App.
-
-Pass the App's assembled HTTP handler and generated spec bytes to a test helper like this:
+Validate a response from any `http.Handler` against a self-contained OpenAPI JSON document. Pass your handler and document bytes to a normal Go test helper:
 
 ```go
 func checkUserResponse(t *testing.T, handler http.Handler, spec []byte) {
@@ -295,7 +293,7 @@ router.GETWS("/ws", func(c web.Context, conn web.WebSocketConn) error {
 
 ## Echo escape hatches
 
-Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` expose the underlying implementation when a framework-specific integration genuinely needs it.
+Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
 
 If an application only needs Echo and benefits from its full native API everywhere, using Echo directly is reasonable. `web` earns its place when the smaller handler contract, route declarations, shared middleware surface, testing helpers, metrics, or source-aware indexing are useful application boundaries.
 
