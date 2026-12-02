@@ -60,7 +60,8 @@ func NewOpenAPIContract(spec []byte) (*OpenAPIContract, error) {
 // ValidateResponse checks the documented status, headers, media type, and body schema.
 // Pass the request that produced the response, using a server URL from the document when one is declared.
 // HEAD and 304 responses are checked for status and headers. When validation reads a body successfully,
-// it closes the original stream and replaces it with a readable copy. Each call requires its own response.
+// it closes the original stream and replaces it with a readable copy. Pass a decoded body when you are
+// testing an encoded response. Each call requires its own response.
 // @group Testing
 func (c *OpenAPIContract) ValidateResponse(request *http.Request, response *http.Response) error {
 	if request == nil || request.URL == nil {

@@ -268,28 +268,41 @@ func TestOpenAPIContractPreservesRoutingPrecedenceAtScale(t *testing.T) {
 	for i := range minimumIndexedContractPaths {
 		fmt.Fprintf(&paths, `,"/groups/%d/{id}":%s`, i, pathItem)
 	}
-	spec := `{"openapi":"3.0.3","info":{"title":"Test","version":"1"},"paths":{` + paths.String() + `}}`
-	contract, err := NewOpenAPIContract([]byte(spec))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, test := range []struct {
-		path   string
-		method string
-		status int
-		valid  bool
+	for _, server := range []struct {
+		name        string
+		declaration string
+		base        string
 	}{
-		{path: "/users/current", method: http.MethodGet, status: 202, valid: true},
-		{path: "/users/current", method: http.MethodGet, status: 204},
-		{path: "/users/another", method: http.MethodGet, status: 204, valid: true},
-		{path: "/groups/0/42", method: http.MethodGet, status: 204, valid: true},
-		{path: "/groups/0/42", method: http.MethodPost, status: 204},
-		{path: "/missing", method: http.MethodGet, status: 204},
+		{name: "no server"},
+		{name: "literal server", declaration: `,"servers":[{"url":"https://example.test/api/"},{"url":"https://staging.example.test/v2"}]`, base: "https://example.test/api"},
+		{name: "alternate server", declaration: `,"servers":[{"url":"https://example.test/api/"},{"url":"https://staging.example.test/v2"}]`, base: "https://staging.example.test/v2"},
+		{name: "variable server", declaration: `,"servers":[{"url":"https://example.test/{version}","variables":{"version":{"default":"v1"}}}]`, base: "https://example.test/v1"},
 	} {
-		request := httptest.NewRequest(test.method, test.path, nil)
-		err := contract.ValidateResponse(request, &http.Response{StatusCode: test.status})
-		if (err == nil) != test.valid {
-			t.Errorf("%s %s %d returned %v, expected valid = %t", test.method, test.path, test.status, err, test.valid)
-		}
+		t.Run(server.name, func(t *testing.T) {
+			spec := `{"openapi":"3.0.3","info":{"title":"Test","version":"1"},"paths":{` + paths.String() + `}` + server.declaration + `}`
+			contract, err := NewOpenAPIContract([]byte(spec))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, test := range []struct {
+				path   string
+				method string
+				status int
+				valid  bool
+			}{
+				{path: "/users/current", method: http.MethodGet, status: 202, valid: true},
+				{path: "/users/current", method: http.MethodGet, status: 204},
+				{path: "/users/another", method: http.MethodGet, status: 204, valid: true},
+				{path: "/groups/0/42", method: http.MethodGet, status: 204, valid: true},
+				{path: "/groups/0/42", method: http.MethodPost, status: 204},
+				{path: "/missing", method: http.MethodGet, status: 204},
+			} {
+				request := httptest.NewRequest(test.method, server.base+test.path, nil)
+				err := contract.ValidateResponse(request, &http.Response{StatusCode: test.status})
+				if (err == nil) != test.valid {
+					t.Errorf("%s %s %d returned %v, expected valid = %t", test.method, test.path, test.status, err, test.valid)
+				}
+			}
+		})
 	}
 }
