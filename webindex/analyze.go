@@ -409,6 +409,11 @@ func analyzeResponseCall(out *analyzedHandler, seen map[string]struct{}, api con
 	}
 
 	status, ok := parseStatusCodeWithConstants(args[0], localConstants, schemaContext.Imports)
+	if !ok && schemaContext.ingressHTTPPackage != "" && schemaContext.Registry != nil {
+		if typed, _, found := schemaContext.Registry.lookupExpression(schemaContext.FileSet, args[0]); found {
+			status, ok = statusCodeFromConstant(typed.Value)
+		}
+	}
 	if ok {
 		response.StatusCode = status
 	} else {
@@ -667,7 +672,15 @@ func parseStatusCodeWithConstants(expr ast.Expr, localConstants map[string]const
 		imports = importSets[0]
 	}
 	value, ok := evaluateConstantExpression(expr, localConstants, imports)
-	if !ok || value.Kind() != constant.Int {
+	if !ok {
+		return 0, false
+	}
+	return statusCodeFromConstant(value)
+}
+
+// statusCodeFromConstant accepts only integer values representable as a Go int.
+func statusCodeFromConstant(value constant.Value) (int, bool) {
+	if value == nil || value.Kind() != constant.Int {
 		return 0, false
 	}
 	status, exact := constant.Int64Val(value)

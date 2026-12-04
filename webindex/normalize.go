@@ -270,6 +270,18 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 		return ranges
 	}
 	seen := map[string]struct{}{}
+	addExpression := func(expression ast.Expr) {
+		source, ok := typedRangeForNode(fset, expression)
+		if !ok {
+			return
+		}
+		key := typedSourceKey(source)
+		if _, exists := seen[key]; exists {
+			return
+		}
+		seen[key] = struct{}{}
+		ranges = append(ranges, source)
+	}
 	for _, route := range routes {
 		if normalizeMethodExpr(route.MethodExpr) == "getws" {
 			continue
@@ -297,6 +309,10 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 			if !direct {
 				return true
 			}
+			if route.ingressHTTPPackage != "" && len(call.Args) > 0 &&
+				selector.Sel.Name != "File" && supportsResponseMethod(api, selector.Sel.Name) {
+				addExpression(call.Args[0])
+			}
 			var expression ast.Expr
 			switch selector.Sel.Name {
 			case "Bind":
@@ -308,19 +324,9 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 					expression = call.Args[1]
 				}
 			}
-			if expression == nil {
-				return true
+			if expression != nil {
+				addExpression(expression)
 			}
-			source, ok := typedRangeForNode(fset, expression)
-			if !ok {
-				return true
-			}
-			key := typedSourceKey(source)
-			if _, exists := seen[key]; exists {
-				return true
-			}
-			seen[key] = struct{}{}
-			ranges = append(ranges, source)
 			return true
 		})
 	}

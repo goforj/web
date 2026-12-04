@@ -36,11 +36,12 @@ func ProvideRoutes(resources server.Resources) []web.RouteGroup {
 type Result struct { Ready bool }
 func status(r *server.Request) error {
 	_ = r.Param("id")
-	return r.JSON(200, Result{Ready: true})
+	return r.JSON(server.StatusOK, Result{Ready: true})
 }
 `,
 		"internal/http/ingress_request_gen.go": `package http
 import "github.com/goforj/web"
+const StatusOK = 200
 type Request struct { web.Context }
 type Resources struct{}
 func AdaptHandler(f func(*Request) error, _ Resources) web.Handler {
@@ -55,7 +56,7 @@ func AdaptHandler(f func(*Request) error, _ Resources) web.Handler {
 	}
 	op := operationByPath(t, manifest, "/api/status/:id")
 	if op.Handler.Function != "status" || len(op.Inputs.PathParams) != 1 ||
-		len(op.Outputs.Responses) != 1 || op.Outputs.Responses[0].TypeName != "Result" || op.Outputs.Responses[0].Schema == nil {
+		len(op.Outputs.Responses) != 1 || op.Outputs.Responses[0].StatusCode != 200 || op.Outputs.Responses[0].TypeName != "Result" || op.Outputs.Responses[0].Schema == nil {
 		t.Fatalf("adapted route lost its handler contract: %+v", op)
 	}
 }
