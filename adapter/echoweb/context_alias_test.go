@@ -482,3 +482,38 @@ func TestContextAdapterJSONSupportsRawResponseWriters(t *testing.T) {
 		t.Fatalf("Content-Type = %q, want %q", got, echo.MIMEApplicationJSON)
 	}
 }
+
+type delegatedWebContext = web.Context
+
+type wrappedEchoWebContext struct {
+	delegatedWebContext
+}
+
+// TestUnwrapContextThroughWebWrapper verifies wrappers can retain native Echo access through Web's public contract.
+func TestUnwrapContextThroughWebWrapper(t *testing.T) {
+	engine := echo.New()
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	native := engine.NewContext(req, httptest.NewRecorder())
+	wrapped := &wrappedEchoWebContext{delegatedWebContext: acquireContextAdapter(native)}
+	if got, ok := UnwrapContext(wrapped); !ok || got != native {
+		t.Fatalf("unwrapped context = %p, %t, want %p", got, ok, native)
+	}
+}
+
+// TestUnwrapContextThroughWebWrapperWithoutEcho verifies the fallback only accepts a nonnil Echo context.
+func TestUnwrapContextThroughWebWrapperWithoutEcho(t *testing.T) {
+	var absent *echo.Context
+	for _, native := range []any{nil, absent, struct{}{}} {
+		if got, ok := UnwrapContext(nonEchoNativeContext{native: native}); ok || got != nil {
+			t.Fatalf("unwrap %T = %p, %t", native, got, ok)
+		}
+	}
+}
+
+type nonEchoNativeContext struct {
+	delegatedWebContext
+	native any
+}
+
+// Native returns the test's configured native value.
+func (c nonEchoNativeContext) Native() any { return c.native }

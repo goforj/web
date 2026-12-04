@@ -684,7 +684,7 @@ func unwrapIngressHandler(expr ast.Expr, imports map[string]string, modulePath s
 		return expr, ""
 	}
 	pkg, ok := selector.X.(*ast.Ident)
-	if !ok || locals[pkg.Name] != "" {
+	if !ok || pkg.Obj != nil || locals[pkg.Name] != "" {
 		return expr, ""
 	}
 	importPath := strings.TrimSuffix(modulePath, "/") + "/internal/http"

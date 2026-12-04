@@ -3,6 +3,9 @@ package webindex
 import (
 	"go/ast"
 	"go/parser"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -58,6 +61,26 @@ func AdaptHandler(f func(*Request) error, _ Resources) web.Handler {
 	if op.Handler.Function != "status" || len(op.Inputs.PathParams) != 1 ||
 		len(op.Outputs.Responses) != 1 || op.Outputs.Responses[0].StatusCode != 200 || op.Outputs.Responses[0].TypeName != "Result" || op.Outputs.Responses[0].Schema == nil {
 		t.Fatalf("adapted route lost its handler contract: %+v", op)
+	}
+
+	routeFile := filepath.Join(root, "app/routes.go")
+	source, err := os.ReadFile(routeFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shadowed := strings.Replace(string(source), "return []web.RouteGroup", "server := localAdapter{}\n\treturn []web.RouteGroup", 1)
+	shadowed += "\ntype localAdapter struct{}\n" +
+		"func (localAdapter) AdaptHandler(func(*server.Request) error, server.Resources) web.Handler { return nil }\n"
+	if err := os.WriteFile(routeFile, []byte(shadowed), 0600); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err = Run(t.Context(), IndexOptions{Root: root, RouteCompositionPath: "app/routes.go", Strict: true})
+	if err == nil || len(manifest.Diagnostics) != 1 || manifest.Diagnostics[0].Code != "handler_not_found" {
+		t.Fatalf("shadowed adapter should fail strict indexing: %v, %+v", err, manifest.Diagnostics)
+	}
+	op = operationByPath(t, manifest, "/api/status/:id")
+	if len(op.Outputs.Responses) != 0 {
+		t.Fatalf("shadowed adapter published another handler's response: %+v", op.Outputs)
 	}
 }
 
