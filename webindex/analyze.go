@@ -38,9 +38,10 @@ type analyzedIssue struct {
 
 // handlerSchemaContext connects the fast handler walk to optional checked type information without changing serialized models.
 type handlerSchemaContext struct {
-	FileSet  *token.FileSet
-	Registry *typedSchemaRegistry
-	Imports  map[string]string
+	FileSet            *token.FileSet
+	Registry           *typedSchemaRegistry
+	Imports            map[string]string
+	ingressHTTPPackage string
 }
 
 // contextAPI identifies the framework surface exposed by a handler parameter so similarly named methods are not conflated.
@@ -65,7 +66,7 @@ func analyzeHandlerWithTypes(fn *ast.FuncDecl, schemaContext handlerSchemaContex
 		return out
 	}
 
-	contextReceivers := handlerContextReceivers(fn, schemaContext.Imports)
+	contextReceivers := handlerContextReceivers(fn, schemaContext.Imports, schemaContext.ingressHTTPPackage)
 	localTypes := collectLocalTypes(fn.Body)
 	localConstants := collectLocalConstants(fn.Body, schemaContext.Imports)
 	pathSeen := map[string]struct{}{}
@@ -249,13 +250,13 @@ func bindSchemaExpression(argument ast.Expr) ast.Expr {
 }
 
 // handlerContextReceivers identifies contexts by their imported package identity so aliases work and same-named decoy packages cannot contribute contracts.
-func handlerContextReceivers(fn *ast.FuncDecl, imports map[string]string) map[string]contextAPI {
+func handlerContextReceivers(fn *ast.FuncDecl, imports map[string]string, ingressHTTPPackage string) map[string]contextAPI {
 	receivers := map[string]contextAPI{}
 	if fn == nil || fn.Type == nil || fn.Type.Params == nil {
 		return receivers
 	}
 	for _, field := range fn.Type.Params.List {
-		api, ok := contextAPIFromType(field.Type, imports)
+		api, ok := contextAPIFromType(field.Type, imports, ingressHTTPPackage)
 		if !ok {
 			continue
 		}
@@ -267,19 +268,26 @@ func handlerContextReceivers(fn *ast.FuncDecl, imports map[string]string) map[st
 }
 
 // contextAPIFromType keeps native and Echo compatibility inference tied to exact import paths because their similarly named methods have different contracts.
-func contextAPIFromType(expr ast.Expr, imports map[string]string) (contextAPI, bool) {
+func contextAPIFromType(expr ast.Expr, imports map[string]string, ingressHTTPPackage string) (contextAPI, bool) {
 	if pointer, ok := expr.(*ast.StarExpr); ok {
 		expr = pointer.X
 	}
 	selector, ok := expr.(*ast.SelectorExpr)
-	if !ok || selector.Sel.Name != "Context" {
+	if !ok {
 		return "", false
 	}
 	packageName, ok := selector.X.(*ast.Ident)
 	if !ok {
 		return "", false
 	}
-	switch imports[packageName.Name] {
+	importPath := imports[packageName.Name]
+	if selector.Sel.Name == "Request" && ingressHTTPPackage != "" && importPath == ingressHTTPPackage {
+		return contextAPIWeb, true
+	}
+	if selector.Sel.Name != "Context" {
+		return "", false
+	}
+	switch importPath {
 	case "github.com/goforj/web":
 		return contextAPIWeb, true
 	case "github.com/labstack/echo/v4", "github.com/labstack/echo/v5":

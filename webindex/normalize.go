@@ -123,7 +123,7 @@ func normalize(routes []discoveredRoute, handlersByName map[string][]discoveredH
 			})
 		}
 
-		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Imports: h.Imports})
+		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Imports: h.Imports, ingressHTTPPackage: r.ingressHTTPPackage})
 		routePathParameters := extractPathParamsFromRoute(op.Path)
 		routePathNames := map[string]struct{}{}
 		for _, parameter := range routePathParameters {
@@ -279,7 +279,7 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 			continue
 		}
 		handler := resolution.Handler
-		contextReceivers := handlerContextReceivers(handler.Decl, handler.Imports)
+		contextReceivers := handlerContextReceivers(handler.Decl, handler.Imports, route.ingressHTTPPackage)
 		ast.Inspect(handler.Decl.Body, func(node ast.Node) bool {
 			if _, nestedFunction := node.(*ast.FuncLit); nestedFunction {
 				// Contract roots must match the outer handler evidence collected by analyzeHandlerWithTypes.
