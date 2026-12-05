@@ -337,12 +337,12 @@ func contextAdapterKeyTracked(native *echo.Context, key string) bool {
 
 // AddHeader appends a response header value.
 func (c *contextAdapter) AddHeader(name string, value string) {
-	c.echoContext().Response().Header().Add(name, value)
+	responseHeader(c.echoContext().Response()).Add(name, value)
 }
 
 // SetHeader sets a response header value.
 func (c *contextAdapter) SetHeader(name string, value string) {
-	c.echoContext().Response().Header().Set(name, value)
+	responseHeader(c.echoContext().Response()).Set(name, value)
 }
 
 // SetCookie writes a response cookie.
@@ -539,9 +539,17 @@ func immutableStringBytes(value string) []byte {
 	return unsafe.Slice(unsafe.StringData(value), len(value))
 }
 
+// responseHeader avoids the compiler-generated forwarding call on Echo's standard response.
+func responseHeader(writer http.ResponseWriter) http.Header {
+	if response, ok := writer.(*echo.Response); ok {
+		return response.ResponseWriter.Header()
+	}
+	return writer.Header()
+}
+
 // setResponseContentType matches Echo's first-value semantics without repeatedly canonicalizing a constant header name.
 func setResponseContentType(writer http.ResponseWriter, value string) {
-	header := writer.Header()
+	header := responseHeader(writer)
 	if values := header[echo.HeaderContentType]; len(values) == 0 || values[0] == "" {
 		header[echo.HeaderContentType] = []string{value}
 	}
@@ -578,7 +586,7 @@ func (r *responseAdapter) echoContext() *echo.Context {
 
 // Header returns the response header map.
 func (r *responseAdapter) Header() http.Header {
-	return r.echoContext().Response().Header()
+	return responseHeader(r.echoContext().Response())
 }
 
 // Writer returns the active response writer.
