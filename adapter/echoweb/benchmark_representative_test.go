@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/goforj/web"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 	echo "github.com/labstack/echo/v5"
 	echomiddleware "github.com/labstack/echo/v5/middleware"
 )
@@ -278,7 +278,7 @@ func benchmarkEchoCompressRepresentative(b *testing.B) {
 
 func benchmarkWebCompressRepresentative(b *testing.B) {
 	adapter := New()
-	adapter.Router().Use(webmiddleware.Compress())
+	adapter.Router().Use(middleware.Compress())
 	adapter.Router().GET("/gzip", func(c web.Context) error {
 		return c.Text(http.StatusOK, strings.Repeat("x", 1024))
 	})

@@ -1,0 +1,19 @@
+package main
+
+import (
+	"github.com/goforj/web"
+	"github.com/goforj/web/adapter/echoweb"
+	"github.com/goforj/web/middleware"
+)
+
+func main() {
+	router := echoweb.New().Router()
+
+	router.Use(middleware.KeyAuth(func(key string, c web.Context) (bool, error) {
+		return key == "demo-key", nil
+	}))
+
+	router.GET("/api/reports", func(c web.Context) error {
+		return c.JSON(200, map[string]any{"ready": true})
+	})
+}

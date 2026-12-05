@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/goforj/web"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 	"github.com/labstack/echo/v5"
 )
 
@@ -51,7 +51,7 @@ func TestSchemeProxyTrust(t *testing.T) {
 // TestHTTPSRedirectRejectsSpoofedScheme verifies that a public client cannot bypass HTTPS enforcement.
 func TestHTTPSRedirectRejectsSpoofedScheme(t *testing.T) {
 	adapter := New()
-	adapter.Router().Pre(webmiddleware.HTTPSRedirect())
+	adapter.Router().Pre(middleware.HTTPSRedirect())
 	adapter.Router().GET("/", func(c web.Context) error { return c.NoContent(http.StatusNoContent) })
 	request := httptest.NewRequest(http.MethodGet, "http://example.com/", nil)
 	request.RemoteAddr = "198.51.100.10:1234"

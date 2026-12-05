@@ -95,7 +95,7 @@ func parseFuncs(root string) ([]*FuncDoc, error) {
 		{path: root},
 		{path: filepath.Join(root, "adapter", "echoweb"), prefix: "echoweb"},
 		{path: filepath.Join(root, "webindex"), prefix: "webindex"},
-		{path: filepath.Join(root, "webmiddleware"), prefix: "webmiddleware"},
+		{path: filepath.Join(root, "middleware"), prefix: "middleware"},
 		{path: filepath.Join(root, "webprometheus"), prefix: "webprometheus"},
 		{path: filepath.Join(root, "webtest"), prefix: "webtest"},
 	}
