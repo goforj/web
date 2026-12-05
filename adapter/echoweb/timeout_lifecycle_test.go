@@ -11,7 +11,7 @@ import (
 
 	"github.com/goforj/web"
 	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 	echo "github.com/labstack/echo/v5"
 )
 
@@ -57,7 +57,7 @@ func TestTimeoutContextPreservesRequestStateAndCommitsSuccessfulChanges(t *testi
 				return err
 			}
 		},
-		webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{Timeout: time.Second}),
+		middleware.TimeoutWithConfig(middleware.TimeoutConfig{Timeout: time.Second}),
 	)
 
 	router.GET("/work/:id", func(ctx web.Context) error {
@@ -120,7 +120,7 @@ func TestTimeoutContextCommitsChangesBeforeReturningHandlerErrors(t *testing.T) 
 				return err
 			}
 		},
-		webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{Timeout: time.Second}),
+		middleware.TimeoutWithConfig(middleware.TimeoutConfig{Timeout: time.Second}),
 	)
 	router.GET("/error", func(ctx web.Context) error {
 		ctx.Set("error-state", "committed")
@@ -155,7 +155,7 @@ func TestTimeoutContextBridgesNativeValuesThroughWebGet(t *testing.T) {
 	})
 
 	adapter := echoweb.Wrap(engine)
-	adapter.Router().Use(webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{Timeout: time.Second}))
+	adapter.Router().Use(middleware.TimeoutWithConfig(middleware.TimeoutConfig{Timeout: time.Second}))
 	adapter.Router().GET("/native", func(ctx web.Context) error {
 		native, ok := echoweb.UnwrapContext(ctx)
 		if !ok {
@@ -198,7 +198,7 @@ func TestTimeoutContextRedispatchesDetachedContexts(t *testing.T) {
 	})
 
 	adapter := echoweb.Wrap(engine)
-	adapter.Router().Use(webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{Timeout: time.Second}))
+	adapter.Router().Use(middleware.TimeoutWithConfig(middleware.TimeoutConfig{Timeout: time.Second}))
 	engine.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(ctx *echo.Context) error {
 			events = append(events, "after")
@@ -278,7 +278,7 @@ func TestTimeoutContextIsolatesLateHandlerFromReusedEchoContext(t *testing.T) {
 				return err
 			}
 		},
-		webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
+		middleware.TimeoutWithConfig(middleware.TimeoutConfig{
 			Timeout:      40 * time.Millisecond,
 			ErrorMessage: "timeout",
 			OnTimeoutRouteErrorHandler: func(_ error, ctx web.Context) {
@@ -389,7 +389,7 @@ func TestTimeoutContextPreservesRootStateForScopedTimeouts(t *testing.T) {
 				}
 			})
 
-			timeout := webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
+			timeout := middleware.TimeoutWithConfig(middleware.TimeoutConfig{
 				Timeout:      20 * time.Millisecond,
 				ErrorMessage: "timeout",
 			})
@@ -445,7 +445,7 @@ func TestTimeoutContextPanicLeavesOriginalRequestHealthy(t *testing.T) {
 				return next(ctx)
 			}
 		},
-		webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{Timeout: time.Second}),
+		middleware.TimeoutWithConfig(middleware.TimeoutConfig{Timeout: time.Second}),
 	)
 	router.GET("/panic", func(ctx web.Context) error {
 		ctx.Set("panic-state", "must-not-commit")
@@ -488,7 +488,7 @@ func TestTimeoutContextAlreadyCanceledParentIsDeterministic(t *testing.T) {
 				return err
 			}
 		},
-		webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
+		middleware.TimeoutWithConfig(middleware.TimeoutConfig{
 			Timeout:      time.Second,
 			ErrorMessage: "deadline-only",
 		}),

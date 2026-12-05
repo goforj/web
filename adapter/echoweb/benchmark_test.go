@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/goforj/web"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 	"github.com/gorilla/websocket"
 	echo "github.com/labstack/echo/v5"
 	echomiddleware "github.com/labstack/echo/v5/middleware"
@@ -442,7 +442,7 @@ func BenchmarkEchoCompress(b *testing.B) {
 
 func BenchmarkWebCompress(b *testing.B) {
 	adapter := New()
-	adapter.Router().Use(webmiddleware.Compress())
+	adapter.Router().Use(middleware.Compress())
 	adapter.Router().GET("/gzip", func(r web.Context) error {
 		return r.Text(http.StatusOK, strings.Repeat("x", 1024))
 	})
@@ -497,7 +497,7 @@ func BenchmarkEchoBodyDump(b *testing.B) {
 
 func BenchmarkWebBodyDump(b *testing.B) {
 	adapter := New()
-	adapter.Router().Use(webmiddleware.BodyDump(func(r web.Context, reqBody, resBody []byte) {}))
+	adapter.Router().Use(middleware.BodyDump(func(r web.Context, reqBody, resBody []byte) {}))
 	adapter.Router().POST("/dump", func(r web.Context) error {
 		payload, err := io.ReadAll(r.Request().Body)
 		if err != nil {

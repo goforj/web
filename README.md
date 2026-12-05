@@ -52,7 +52,7 @@ import (
 
 	"github.com/goforj/web"
 	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 )
 
 // main serves the application over HTTP.
@@ -62,8 +62,8 @@ func main() {
 
 	// Apply recovery and request IDs to all routes.
 	router.Use(
-		webmiddleware.Recover(),
-		webmiddleware.RequestID(),
+		middleware.Recover(),
+		middleware.RequestID(),
 	)
 
 	router.GET("/healthz", func(c web.Context) error {
@@ -109,7 +109,7 @@ The quick start owns the `http.Server` directly to keep the first example small.
 | --- | --- |
 | [`web`](https://pkg.go.dev/github.com/goforj/web) | Handler, context, router, route declaration, WebSocket, and route-reporting contracts. |
 | [`adapter/echoweb`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb) | Echo adapter, native escape hatches, and server lifecycle. |
-| [`webmiddleware`](https://pkg.go.dev/github.com/goforj/web/webmiddleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
+| [`middleware`](https://pkg.go.dev/github.com/goforj/web/middleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
 | [`webprometheus`](https://pkg.go.dev/github.com/goforj/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
 | [`webindex`](https://pkg.go.dev/github.com/goforj/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
 | [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Isolated handler tests and OpenAPI response checks. |
@@ -148,15 +148,15 @@ Use `Pre` for middleware that must change the request method or path before rout
 router := echoweb.New().Router()
 
 router.Pre(
-	webmiddleware.MethodOverride(),
-	webmiddleware.RemoveTrailingSlash(),
+	middleware.MethodOverride(),
+	middleware.RemoveTrailingSlash(),
 )
 
-store := webmiddleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
+store := middleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
 router.Use(
-	webmiddleware.Recover(),
-	webmiddleware.RequestID(),
-	webmiddleware.RateLimiter(store),
+	middleware.Recover(),
+	middleware.RequestID(),
+	middleware.RateLimiter(store),
 )
 ```
 
@@ -362,18 +362,18 @@ make bench-svg
 |------:|:-----------|
 | **Adapter** | [Adapter.Echo](#echoweb-adapter-echo) · [Adapter.Router](#echoweb-adapter-router) · [Adapter.ServeHTTP](#echoweb-adapter-servehttp) · [New](#echoweb-new) · [NewServer](#echoweb-newserver) · [Server.Router](#echoweb-server-router) · [Server.Serve](#echoweb-server-serve) · [Server.ServeHTTP](#echoweb-server-servehttp) · [UnwrapContext](#echoweb-unwrapcontext) · [UnwrapWebSocketConn](#echoweb-unwrapwebsocketconn) · [Wrap](#echoweb-wrap) |
 | **Indexing** | [Run](#webindex-run) · [RunCached](#webindex-runcached) |
-| **Middleware<br>Auth** | [BasicAuth](#webmiddleware-basicauth) · [BasicAuthWithConfig](#webmiddleware-basicauthwithconfig) · [CSRF](#webmiddleware-csrf) · [CSRFWithConfig](#webmiddleware-csrfwithconfig) · [CreateExtractors](#webmiddleware-createextractors) · [KeyAuth](#webmiddleware-keyauth) · [KeyAuthWithConfig](#webmiddleware-keyauthwithconfig) |
-| **Middleware<br>Compression** | [Compress](#webmiddleware-compress) · [Decompress](#webmiddleware-decompress) · [DecompressWithConfig](#webmiddleware-decompresswithconfig) · [Gzip](#webmiddleware-gzip) · [GzipWithConfig](#webmiddleware-gzipwithconfig) |
-| **Middleware<br>Method Override** | [MethodFromForm](#webmiddleware-methodfromform) · [MethodFromHeader](#webmiddleware-methodfromheader) · [MethodFromQuery](#webmiddleware-methodfromquery) · [MethodOverride](#webmiddleware-methodoverride) · [MethodOverrideWithConfig](#webmiddleware-methodoverridewithconfig) |
-| **Middleware<br>Path Rewriting** | [AddTrailingSlash](#webmiddleware-addtrailingslash) · [AddTrailingSlashWithConfig](#webmiddleware-addtrailingslashwithconfig) · [RemoveTrailingSlash](#webmiddleware-removetrailingslash) · [RemoveTrailingSlashWithConfig](#webmiddleware-removetrailingslashwithconfig) · [Rewrite](#webmiddleware-rewrite) · [RewriteWithConfig](#webmiddleware-rewritewithconfig) |
-| **Middleware<br>Payloads** | [BodyDump](#webmiddleware-bodydump) · [BodyDumpWithConfig](#webmiddleware-bodydumpwithconfig) · [BodyLimit](#webmiddleware-bodylimit) · [BodyLimitWithConfig](#webmiddleware-bodylimitwithconfig) · [ErrorBodyDump](#webmiddleware-errorbodydump) · [ErrorBodyDumpWithConfig](#webmiddleware-errorbodydumpwithconfig) |
-| **Middleware<br>Proxying** | [NewRandomBalancer](#webmiddleware-newrandombalancer) · [NewRoundRobinBalancer](#webmiddleware-newroundrobinbalancer) · [Proxy](#webmiddleware-proxy) · [ProxyWithConfig](#webmiddleware-proxywithconfig) |
-| **Middleware<br>Rate Limiting** | [NewRateLimiterMemoryStore](#webmiddleware-newratelimitermemorystore) · [NewRateLimiterMemoryStoreWithConfig](#webmiddleware-newratelimitermemorystorewithconfig) · [RateLimiter](#webmiddleware-ratelimiter) · [RateLimiterMemoryStore.Allow](#webmiddleware-ratelimitermemorystore-allow) · [RateLimiterWithConfig](#webmiddleware-ratelimiterwithconfig) |
-| **Middleware<br>Redirects** | [HTTPSNonWWWRedirect](#webmiddleware-httpsnonwwwredirect) · [HTTPSNonWWWRedirectWithConfig](#webmiddleware-httpsnonwwwredirectwithconfig) · [HTTPSRedirect](#webmiddleware-httpsredirect) · [HTTPSRedirectWithConfig](#webmiddleware-httpsredirectwithconfig) · [HTTPSWWWRedirect](#webmiddleware-httpswwwredirect) · [HTTPSWWWRedirectWithConfig](#webmiddleware-httpswwwredirectwithconfig) · [NonWWWRedirect](#webmiddleware-nonwwwredirect) · [NonWWWRedirectWithConfig](#webmiddleware-nonwwwredirectwithconfig) · [WWWRedirect](#webmiddleware-wwwredirect) · [WWWRedirectWithConfig](#webmiddleware-wwwredirectwithconfig) |
-| **Middleware<br>Reliability** | [Recover](#webmiddleware-recover) · [RecoverWithConfig](#webmiddleware-recoverwithconfig) |
-| **Middleware<br>Request Lifecycle** | [ContextTimeout](#webmiddleware-contexttimeout) · [ContextTimeoutWithConfig](#webmiddleware-contexttimeoutwithconfig) · [DefaultSkipper](#webmiddleware-defaultskipper) · [RequestID](#webmiddleware-requestid) · [RequestIDWithConfig](#webmiddleware-requestidwithconfig) · [RequestLoggerWithConfig](#webmiddleware-requestloggerwithconfig) · [Timeout](#webmiddleware-timeout) · [TimeoutWithConfig](#webmiddleware-timeoutwithconfig) |
-| **Middleware<br>Security** | [CORS](#webmiddleware-cors) · [CORSWithConfig](#webmiddleware-corswithconfig) · [Secure](#webmiddleware-secure) · [SecureWithConfig](#webmiddleware-securewithconfig) |
-| **Middleware<br>Static Files** | [Static](#webmiddleware-static) · [StaticWithConfig](#webmiddleware-staticwithconfig) |
+| **Middleware<br>Auth** | [BasicAuth](#middleware-basicauth) · [BasicAuthWithConfig](#middleware-basicauthwithconfig) · [CSRF](#middleware-csrf) · [CSRFWithConfig](#middleware-csrfwithconfig) · [CreateExtractors](#middleware-createextractors) · [KeyAuth](#middleware-keyauth) · [KeyAuthWithConfig](#middleware-keyauthwithconfig) |
+| **Middleware<br>Compression** | [Compress](#middleware-compress) · [Decompress](#middleware-decompress) · [DecompressWithConfig](#middleware-decompresswithconfig) · [Gzip](#middleware-gzip) · [GzipWithConfig](#middleware-gzipwithconfig) |
+| **Middleware<br>Method Override** | [MethodFromForm](#middleware-methodfromform) · [MethodFromHeader](#middleware-methodfromheader) · [MethodFromQuery](#middleware-methodfromquery) · [MethodOverride](#middleware-methodoverride) · [MethodOverrideWithConfig](#middleware-methodoverridewithconfig) |
+| **Middleware<br>Path Rewriting** | [AddTrailingSlash](#middleware-addtrailingslash) · [AddTrailingSlashWithConfig](#middleware-addtrailingslashwithconfig) · [RemoveTrailingSlash](#middleware-removetrailingslash) · [RemoveTrailingSlashWithConfig](#middleware-removetrailingslashwithconfig) · [Rewrite](#middleware-rewrite) · [RewriteWithConfig](#middleware-rewritewithconfig) |
+| **Middleware<br>Payloads** | [BodyDump](#middleware-bodydump) · [BodyDumpWithConfig](#middleware-bodydumpwithconfig) · [BodyLimit](#middleware-bodylimit) · [BodyLimitWithConfig](#middleware-bodylimitwithconfig) · [ErrorBodyDump](#middleware-errorbodydump) · [ErrorBodyDumpWithConfig](#middleware-errorbodydumpwithconfig) |
+| **Middleware<br>Proxying** | [NewRandomBalancer](#middleware-newrandombalancer) · [NewRoundRobinBalancer](#middleware-newroundrobinbalancer) · [Proxy](#middleware-proxy) · [ProxyWithConfig](#middleware-proxywithconfig) |
+| **Middleware<br>Rate Limiting** | [NewRateLimiterMemoryStore](#middleware-newratelimitermemorystore) · [NewRateLimiterMemoryStoreWithConfig](#middleware-newratelimitermemorystorewithconfig) · [RateLimiter](#middleware-ratelimiter) · [RateLimiterMemoryStore.Allow](#middleware-ratelimitermemorystore-allow) · [RateLimiterWithConfig](#middleware-ratelimiterwithconfig) |
+| **Middleware<br>Redirects** | [HTTPSNonWWWRedirect](#middleware-httpsnonwwwredirect) · [HTTPSNonWWWRedirectWithConfig](#middleware-httpsnonwwwredirectwithconfig) · [HTTPSRedirect](#middleware-httpsredirect) · [HTTPSRedirectWithConfig](#middleware-httpsredirectwithconfig) · [HTTPSWWWRedirect](#middleware-httpswwwredirect) · [HTTPSWWWRedirectWithConfig](#middleware-httpswwwredirectwithconfig) · [NonWWWRedirect](#middleware-nonwwwredirect) · [NonWWWRedirectWithConfig](#middleware-nonwwwredirectwithconfig) · [WWWRedirect](#middleware-wwwredirect) · [WWWRedirectWithConfig](#middleware-wwwredirectwithconfig) |
+| **Middleware<br>Reliability** | [Recover](#middleware-recover) · [RecoverWithConfig](#middleware-recoverwithconfig) |
+| **Middleware<br>Request Lifecycle** | [ContextTimeout](#middleware-contexttimeout) · [ContextTimeoutWithConfig](#middleware-contexttimeoutwithconfig) · [DefaultSkipper](#middleware-defaultskipper) · [RequestID](#middleware-requestid) · [RequestIDWithConfig](#middleware-requestidwithconfig) · [RequestLoggerWithConfig](#middleware-requestloggerwithconfig) · [Timeout](#middleware-timeout) · [TimeoutWithConfig](#middleware-timeoutwithconfig) |
+| **Middleware<br>Security** | [CORS](#middleware-cors) · [CORSWithConfig](#middleware-corswithconfig) · [Secure](#middleware-secure) · [SecureWithConfig](#middleware-securewithconfig) |
+| **Middleware<br>Static Files** | [Static](#middleware-static) · [StaticWithConfig](#middleware-staticwithconfig) |
 | **Prometheus** | [Default](#webprometheus-default) · [Handler](#webprometheus-handler) · [Metrics.Handler](#webprometheus-metrics-handler) · [Metrics.Middleware](#webprometheus-metrics-middleware) · [Middleware](#webprometheus-middleware) · [MustNew](#webprometheus-mustnew) · [New](#webprometheus-new) · [RunPushGatewayGatherer](#webprometheus-runpushgatewaygatherer) · [WriteGatheredMetrics](#webprometheus-writegatheredmetrics) |
 | **Route Reporting** | [BuildRouteEntries](#buildrouteentries) · [RenderRouteTable](#renderroutetable) |
 | **Routing** | [MountRouter](#mountrouter) · [NewRoute](#newroute) · [NewRouteGroup](#newroutegroup) · [NewWebSocketRoute](#newwebsocketroute) · [RegisterRoutes](#registerroutes) · [Route.Handler](#route-handler) · [Route.HandlerName](#route-handlername) · [Route.IsWebSocket](#route-iswebsocket) · [Route.Method](#route-method) · [Route.MiddlewareNames](#route-middlewarenames) · [Route.Middlewares](#route-middlewares) · [Route.Path](#route-path) · [Route.WebSocketHandler](#route-websockethandler) · [Route.WithMiddlewareNames](#route-withmiddlewarenames) · [RouteGroup.MiddlewareNames](#routegroup-middlewarenames) · [RouteGroup.Middlewares](#routegroup-middlewares) · [RouteGroup.RoutePrefix](#routegroup-routeprefix) · [RouteGroup.Routes](#routegroup-routes) · [RouteGroup.WithMiddlewareNames](#routegroup-withmiddlewarenames) |
@@ -552,14 +552,14 @@ When the active build cannot be fingerprinted safely, RunCached falls back to a 
 
 ### Auth Middleware
 
-#### <a id="webmiddleware-basicauth"></a>webmiddleware.BasicAuth
+#### <a id="middleware-basicauth"></a>middleware.BasicAuth
 
 BasicAuth returns basic auth middleware.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.BasicAuth(func(user, pass string, c web.Context) (bool, error) {
+router.Use(middleware.BasicAuth(func(user, pass string, c web.Context) (bool, error) {
 	return user == "demo" && pass == "secret", nil
 }))
 
@@ -568,14 +568,14 @@ router.GET("/admin", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-basicauthwithconfig"></a>webmiddleware.BasicAuthWithConfig
+#### <a id="middleware-basicauthwithconfig"></a>middleware.BasicAuthWithConfig
 
 BasicAuthWithConfig returns basic auth middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.BasicAuthWithConfig(webmiddleware.BasicAuthConfig{
+router.Use(middleware.BasicAuthWithConfig(middleware.BasicAuthConfig{
 	Realm: "Admin",
 	Validator: func(user, pass string, c web.Context) (bool, error) {
 		return user == "demo" && pass == "secret", nil
@@ -587,27 +587,27 @@ router.GET("/admin", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-csrf"></a>webmiddleware.CSRF
+#### <a id="middleware-csrf"></a>middleware.CSRF
 
 CSRF enables token-based CSRF protection.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.CSRF())
+router.Use(middleware.CSRF())
 
 router.POST("/settings", func(c web.Context) error {
 	return c.NoContent(204)
 })
 ```
 
-#### <a id="webmiddleware-csrfwithconfig"></a>webmiddleware.CSRFWithConfig
+#### <a id="middleware-csrfwithconfig"></a>middleware.CSRFWithConfig
 
 CSRFWithConfig enables token-based CSRF protection with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.CSRFWithConfig(webmiddleware.CSRFConfig{
+router.Use(middleware.CSRFWithConfig(middleware.CSRFConfig{
 	CookieName:  "_csrf",
 	TokenLookup: "header:X-CSRF-Token",
 }))
@@ -617,24 +617,24 @@ router.POST("/settings", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-createextractors"></a>webmiddleware.CreateExtractors
+#### <a id="middleware-createextractors"></a>middleware.CreateExtractors
 
 CreateExtractors creates extractors from a lookup definition.
 
 ```go
-extractors, err := webmiddleware.CreateExtractors("header:X-API-Key,query:token")
+extractors, err := middleware.CreateExtractors("header:X-API-Key,query:token")
 fmt.Println(err == nil, len(extractors))
 // true 2
 ```
 
-#### <a id="webmiddleware-keyauth"></a>webmiddleware.KeyAuth
+#### <a id="middleware-keyauth"></a>middleware.KeyAuth
 
 KeyAuth returns key auth middleware.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.KeyAuth(func(key string, c web.Context) (bool, error) {
+router.Use(middleware.KeyAuth(func(key string, c web.Context) (bool, error) {
 	return key == "demo-key", nil
 }))
 
@@ -643,14 +643,14 @@ router.GET("/api/reports", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-keyauthwithconfig"></a>webmiddleware.KeyAuthWithConfig
+#### <a id="middleware-keyauthwithconfig"></a>middleware.KeyAuthWithConfig
 
 KeyAuthWithConfig returns key auth middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.KeyAuthWithConfig(webmiddleware.KeyAuthConfig{
+router.Use(middleware.KeyAuthWithConfig(middleware.KeyAuthConfig{
 	KeyLookup: "query:api_key",
 	Validator: func(key string, c web.Context) (bool, error) {
 		return key == "demo-key", nil
@@ -664,26 +664,26 @@ router.GET("/api/reports", func(c web.Context) error {
 
 ### Compression Middleware
 
-#### <a id="webmiddleware-compress"></a>webmiddleware.Compress
+#### <a id="middleware-compress"></a>middleware.Compress
 
 Compress enables gzip response compression for clients that support it.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Compress())
+router.Use(middleware.Compress())
 
 router.GET("/reports", func(c web.Context) error {
 	return c.Text(200, "large report response")
 })
 ```
 
-#### <a id="webmiddleware-decompress"></a>webmiddleware.Decompress
+#### <a id="middleware-decompress"></a>middleware.Decompress
 
 Decompress inflates gzip-encoded request bodies before handlers read them.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Decompress())
+router.Use(middleware.Decompress())
 
 router.POST("/ingest", func(c web.Context) error {
 	data, _ := io.ReadAll(c.Request().Body)
@@ -691,14 +691,14 @@ router.POST("/ingest", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-decompresswithconfig"></a>webmiddleware.DecompressWithConfig
+#### <a id="middleware-decompresswithconfig"></a>middleware.DecompressWithConfig
 
 DecompressWithConfig inflates gzip-encoded request bodies with custom options.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.DecompressWithConfig(webmiddleware.DecompressConfig{
+router.Use(middleware.DecompressWithConfig(middleware.DecompressConfig{
 	Skipper: func(c web.Context) bool {
 		return c.Path() == "/webhooks/raw"
 	},
@@ -709,7 +709,7 @@ router.POST("/ingest", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-gzip"></a>webmiddleware.Gzip
+#### <a id="middleware-gzip"></a>middleware.Gzip
 
 Gzip enables gzip response compression for clients that support it.
 
@@ -718,81 +718,81 @@ router := echoweb.New().Router()
 
 router.GET("/feed", func(c web.Context) error {
 	return c.Text(200, "large feed response")
-}, webmiddleware.Gzip())
+}, middleware.Gzip())
 ```
 
-#### <a id="webmiddleware-gzipwithconfig"></a>webmiddleware.GzipWithConfig
+#### <a id="middleware-gzipwithconfig"></a>middleware.GzipWithConfig
 
 GzipWithConfig enables gzip response compression with custom options.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.GzipWithConfig(webmiddleware.GzipConfig{
+router.Use(middleware.GzipWithConfig(middleware.GzipConfig{
 	MinLength: 1024,
 }))
 ```
 
 ### Method Override Middleware
 
-#### <a id="webmiddleware-methodfromform"></a>webmiddleware.MethodFromForm
+#### <a id="middleware-methodfromform"></a>middleware.MethodFromForm
 
 MethodFromForm gets an override method from a form field.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.MethodOverrideWithConfig(webmiddleware.MethodOverrideConfig{
-	Getter: webmiddleware.MethodFromForm("_method"),
+router.Pre(middleware.MethodOverrideWithConfig(middleware.MethodOverrideConfig{
+	Getter: middleware.MethodFromForm("_method"),
 }))
 ```
 
-#### <a id="webmiddleware-methodfromheader"></a>webmiddleware.MethodFromHeader
+#### <a id="middleware-methodfromheader"></a>middleware.MethodFromHeader
 
 MethodFromHeader gets an override method from a request header.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.MethodOverrideWithConfig(webmiddleware.MethodOverrideConfig{
-	Getter: webmiddleware.MethodFromHeader("X-HTTP-Method-Override"),
+router.Pre(middleware.MethodOverrideWithConfig(middleware.MethodOverrideConfig{
+	Getter: middleware.MethodFromHeader("X-HTTP-Method-Override"),
 }))
 ```
 
-#### <a id="webmiddleware-methodfromquery"></a>webmiddleware.MethodFromQuery
+#### <a id="middleware-methodfromquery"></a>middleware.MethodFromQuery
 
 MethodFromQuery gets an override method from a query parameter.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.MethodOverrideWithConfig(webmiddleware.MethodOverrideConfig{
-	Getter: webmiddleware.MethodFromQuery("_method"),
+router.Pre(middleware.MethodOverrideWithConfig(middleware.MethodOverrideConfig{
+	Getter: middleware.MethodFromQuery("_method"),
 }))
 ```
 
-#### <a id="webmiddleware-methodoverride"></a>webmiddleware.MethodOverride
+#### <a id="middleware-methodoverride"></a>middleware.MethodOverride
 
 MethodOverride returns method override middleware.
 
 ```go
 router := echoweb.New().Router()
-router.Pre(webmiddleware.MethodOverride())
+router.Pre(middleware.MethodOverride())
 
 router.PATCH("/articles/:id", func(c web.Context) error {
 	return c.NoContent(204)
 })
 ```
 
-#### <a id="webmiddleware-methodoverridewithconfig"></a>webmiddleware.MethodOverrideWithConfig
+#### <a id="middleware-methodoverridewithconfig"></a>middleware.MethodOverrideWithConfig
 
 MethodOverrideWithConfig returns method override middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.MethodOverrideWithConfig(webmiddleware.MethodOverrideConfig{
-	Getter: webmiddleware.MethodFromQuery("_method"),
+router.Pre(middleware.MethodOverrideWithConfig(middleware.MethodOverrideConfig{
+	Getter: middleware.MethodFromQuery("_method"),
 }))
 
 router.DELETE("/articles/:id", func(c web.Context) error {
@@ -802,27 +802,27 @@ router.DELETE("/articles/:id", func(c web.Context) error {
 
 ### Path Rewriting Middleware
 
-#### <a id="webmiddleware-addtrailingslash"></a>webmiddleware.AddTrailingSlash
+#### <a id="middleware-addtrailingslash"></a>middleware.AddTrailingSlash
 
 AddTrailingSlash adds a trailing slash to the request path.
 
 ```go
 router := echoweb.New().Router()
-router.Pre(webmiddleware.AddTrailingSlash())
+router.Pre(middleware.AddTrailingSlash())
 
 router.GET("/docs/", func(c web.Context) error {
 	return c.Text(200, "docs")
 })
 ```
 
-#### <a id="webmiddleware-addtrailingslashwithconfig"></a>webmiddleware.AddTrailingSlashWithConfig
+#### <a id="middleware-addtrailingslashwithconfig"></a>middleware.AddTrailingSlashWithConfig
 
 AddTrailingSlashWithConfig returns trailing-slash middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.AddTrailingSlashWithConfig(webmiddleware.TrailingSlashConfig{
+router.Pre(middleware.AddTrailingSlashWithConfig(middleware.TrailingSlashConfig{
 	RedirectCode: 308,
 }))
 
@@ -831,27 +831,27 @@ router.GET("/docs/", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-removetrailingslash"></a>webmiddleware.RemoveTrailingSlash
+#### <a id="middleware-removetrailingslash"></a>middleware.RemoveTrailingSlash
 
 RemoveTrailingSlash removes the trailing slash from the request path.
 
 ```go
 router := echoweb.New().Router()
-router.Pre(webmiddleware.RemoveTrailingSlash())
+router.Pre(middleware.RemoveTrailingSlash())
 
 router.GET("/docs", func(c web.Context) error {
 	return c.Text(200, "docs")
 })
 ```
 
-#### <a id="webmiddleware-removetrailingslashwithconfig"></a>webmiddleware.RemoveTrailingSlashWithConfig
+#### <a id="middleware-removetrailingslashwithconfig"></a>middleware.RemoveTrailingSlashWithConfig
 
 RemoveTrailingSlashWithConfig returns remove-trailing-slash middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.RemoveTrailingSlashWithConfig(webmiddleware.TrailingSlashConfig{
+router.Pre(middleware.RemoveTrailingSlashWithConfig(middleware.TrailingSlashConfig{
 	RedirectCode: 308,
 }))
 
@@ -860,14 +860,14 @@ router.GET("/docs", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-rewrite"></a>webmiddleware.Rewrite
+#### <a id="middleware-rewrite"></a>middleware.Rewrite
 
 Rewrite rewrites the request path using wildcard rules.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.Rewrite(map[string]string{
+router.Pre(middleware.Rewrite(map[string]string{
 	"/old/*": "/new/$1",
 }))
 
@@ -876,14 +876,14 @@ router.GET("/new/:name", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-rewritewithconfig"></a>webmiddleware.RewriteWithConfig
+#### <a id="middleware-rewritewithconfig"></a>middleware.RewriteWithConfig
 
 RewriteWithConfig rewrites the request path using wildcard and regex rules.
 
 ```go
 router := echoweb.New().Router()
 
-router.Pre(webmiddleware.RewriteWithConfig(webmiddleware.RewriteConfig{
+router.Pre(middleware.RewriteWithConfig(middleware.RewriteConfig{
 	Rules: map[string]string{"/old/*": "/v2/$1"},
 }))
 
@@ -894,14 +894,14 @@ router.GET("/v2/:name", func(c web.Context) error {
 
 ### Payloads Middleware
 
-#### <a id="webmiddleware-bodydump"></a>webmiddleware.BodyDump
+#### <a id="middleware-bodydump"></a>middleware.BodyDump
 
 BodyDump captures request and response payloads.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.BodyDump(func(c web.Context, reqBody, resBody []byte) {
+router.Use(middleware.BodyDump(func(c web.Context, reqBody, resBody []byte) {
 	log.Printf("%s %s -> %d bytes", c.Method(), c.URI(), len(resBody))
 	// POST /webhooks -> 16 bytes
 }))
@@ -911,14 +911,14 @@ router.POST("/webhooks", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-bodydumpwithconfig"></a>webmiddleware.BodyDumpWithConfig
+#### <a id="middleware-bodydumpwithconfig"></a>middleware.BodyDumpWithConfig
 
 BodyDumpWithConfig captures request and response payloads with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.BodyDumpWithConfig(webmiddleware.BodyDumpConfig{
+router.Use(middleware.BodyDumpWithConfig(middleware.BodyDumpConfig{
 	Skipper: func(c web.Context) bool {
 		return c.Path() == "/healthz"
 	},
@@ -929,27 +929,27 @@ router.Use(webmiddleware.BodyDumpWithConfig(webmiddleware.BodyDumpConfig{
 }))
 ```
 
-#### <a id="webmiddleware-bodylimit"></a>webmiddleware.BodyLimit
+#### <a id="middleware-bodylimit"></a>middleware.BodyLimit
 
 BodyLimit returns middleware that limits request body size.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.BodyLimit("2MB"))
+router.Use(middleware.BodyLimit("2MB"))
 
 router.POST("/uploads", func(c web.Context) error {
 	return c.NoContent(204)
 })
 ```
 
-#### <a id="webmiddleware-bodylimitwithconfig"></a>webmiddleware.BodyLimitWithConfig
+#### <a id="middleware-bodylimitwithconfig"></a>middleware.BodyLimitWithConfig
 
 BodyLimitWithConfig returns body limit middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.BodyLimitWithConfig(webmiddleware.BodyLimitConfig{
+router.Use(middleware.BodyLimitWithConfig(middleware.BodyLimitConfig{
 	Limit: "10MB",
 }))
 
@@ -958,14 +958,14 @@ router.POST("/imports", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-errorbodydump"></a>webmiddleware.ErrorBodyDump
+#### <a id="middleware-errorbodydump"></a>middleware.ErrorBodyDump
 
 ErrorBodyDump captures response bodies for non-2xx and non-3xx responses.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.ErrorBodyDump(func(c web.Context, status int, body []byte) {
+router.Use(middleware.ErrorBodyDump(func(c web.Context, status int, body []byte) {
 	log.Printf("%s %s failed with %d", c.Method(), c.URI(), status)
 	// GET /reports/42 failed with 404
 }))
@@ -975,14 +975,14 @@ router.GET("/reports/:id", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-errorbodydumpwithconfig"></a>webmiddleware.ErrorBodyDumpWithConfig
+#### <a id="middleware-errorbodydumpwithconfig"></a>middleware.ErrorBodyDumpWithConfig
 
 ErrorBodyDumpWithConfig captures response bodies for non-success responses with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.ErrorBodyDumpWithConfig(webmiddleware.ErrorBodyDumpConfig{
+router.Use(middleware.ErrorBodyDumpWithConfig(middleware.ErrorBodyDumpConfig{
 	Skipper: func(c web.Context) bool {
 		return c.Path() == "/healthz"
 	},
@@ -995,51 +995,51 @@ router.Use(webmiddleware.ErrorBodyDumpWithConfig(webmiddleware.ErrorBodyDumpConf
 
 ### Proxying Middleware
 
-#### <a id="webmiddleware-newrandombalancer"></a>webmiddleware.NewRandomBalancer
+#### <a id="middleware-newrandombalancer"></a>middleware.NewRandomBalancer
 
 NewRandomBalancer creates a random proxy balancer.
 
 ```go
 target, _ := url.Parse("http://localhost:8080")
-balancer := webmiddleware.NewRandomBalancer([]*webmiddleware.ProxyTarget{{URL: target}})
+balancer := middleware.NewRandomBalancer([]*middleware.ProxyTarget{{URL: target}})
 fmt.Println(balancer.Next(nil).URL.Host)
 // localhost:8080
 ```
 
-#### <a id="webmiddleware-newroundrobinbalancer"></a>webmiddleware.NewRoundRobinBalancer
+#### <a id="middleware-newroundrobinbalancer"></a>middleware.NewRoundRobinBalancer
 
 NewRoundRobinBalancer creates a round-robin proxy balancer.
 
 ```go
 target, _ := url.Parse("http://localhost:8080")
-balancer := webmiddleware.NewRoundRobinBalancer([]*webmiddleware.ProxyTarget{{URL: target}})
+balancer := middleware.NewRoundRobinBalancer([]*middleware.ProxyTarget{{URL: target}})
 fmt.Println(balancer.Next(nil).URL.Host)
 // localhost:8080
 ```
 
-#### <a id="webmiddleware-proxy"></a>webmiddleware.Proxy
+#### <a id="middleware-proxy"></a>middleware.Proxy
 
 Proxy creates a proxy middleware.
 
 ```go
 target, _ := url.Parse("http://localhost:8080")
-balancer := webmiddleware.NewRandomBalancer([]*webmiddleware.ProxyTarget{{URL: target}})
+balancer := middleware.NewRandomBalancer([]*middleware.ProxyTarget{{URL: target}})
 
 router := echoweb.New().Router()
-router.Use(webmiddleware.Proxy(balancer))
+router.Use(middleware.Proxy(balancer))
 ```
 
-#### <a id="webmiddleware-proxywithconfig"></a>webmiddleware.ProxyWithConfig
+#### <a id="middleware-proxywithconfig"></a>middleware.ProxyWithConfig
 
 ProxyWithConfig creates a proxy middleware with config.
 
 ```go
 target, _ := url.Parse("http://localhost:8080")
-balancer := webmiddleware.NewRoundRobinBalancer([]*webmiddleware.ProxyTarget{{URL: target}})
+balancer := middleware.NewRoundRobinBalancer([]*middleware.ProxyTarget{{URL: target}})
 
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.ProxyWithConfig(webmiddleware.ProxyConfig{
+router.Use(middleware.ProxyWithConfig(middleware.ProxyConfig{
 	Balancer: balancer,
 	Rewrite: map[string]string{
 		"/api/*": "/$1",
@@ -1049,65 +1049,65 @@ router.Use(webmiddleware.ProxyWithConfig(webmiddleware.ProxyConfig{
 
 ### Rate Limiting Middleware
 
-#### <a id="webmiddleware-newratelimitermemorystore"></a>webmiddleware.NewRateLimiterMemoryStore
+#### <a id="middleware-newratelimitermemorystore"></a>middleware.NewRateLimiterMemoryStore
 
 NewRateLimiterMemoryStore creates an in-memory rate limiter store.
 
 ```go
-store := webmiddleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
+store := middleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
 allowed1, _ := store.Allow("192.0.2.1")
 allowed2, _ := store.Allow("192.0.2.1")
 fmt.Println(allowed1, allowed2)
 // true false
 ```
 
-#### <a id="webmiddleware-newratelimitermemorystorewithconfig"></a>webmiddleware.NewRateLimiterMemoryStoreWithConfig
+#### <a id="middleware-newratelimitermemorystorewithconfig"></a>middleware.NewRateLimiterMemoryStoreWithConfig
 
 NewRateLimiterMemoryStoreWithConfig creates an in-memory rate limiter store with config.
 
 ```go
-store := webmiddleware.NewRateLimiterMemoryStoreWithConfig(webmiddleware.RateLimiterMemoryStoreConfig{Rate: rate.Every(time.Second)})
+store := middleware.NewRateLimiterMemoryStoreWithConfig(middleware.RateLimiterMemoryStoreConfig{Rate: rate.Every(time.Second)})
 allowed, _ := store.Allow("192.0.2.1")
 fmt.Println(allowed)
 // true
 ```
 
-#### <a id="webmiddleware-ratelimiter"></a>webmiddleware.RateLimiter
+#### <a id="middleware-ratelimiter"></a>middleware.RateLimiter
 
 RateLimiter creates a rate limiting middleware.
 
 ```go
-store := webmiddleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
+store := middleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
 
 router := echoweb.New().Router()
-router.Use(webmiddleware.RateLimiter(store))
+router.Use(middleware.RateLimiter(store))
 
 router.POST("/api/messages", func(c web.Context) error {
 	return c.NoContent(202)
 })
 ```
 
-#### <a id="webmiddleware-ratelimitermemorystore-allow"></a>webmiddleware.RateLimiterMemoryStore.Allow
+#### <a id="middleware-ratelimitermemorystore-allow"></a>middleware.RateLimiterMemoryStore.Allow
 
 Allow checks whether the given identifier is allowed through.
 
 ```go
-store := webmiddleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
+store := middleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
 allowed, err := store.Allow("127.0.0.1")
 fmt.Println(err == nil, allowed)
 // true true
 ```
 
-#### <a id="webmiddleware-ratelimiterwithconfig"></a>webmiddleware.RateLimiterWithConfig
+#### <a id="middleware-ratelimiterwithconfig"></a>middleware.RateLimiterWithConfig
 
 RateLimiterWithConfig creates a rate limiting middleware with config.
 
 ```go
-store := webmiddleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
+store := middleware.NewRateLimiterMemoryStore(rate.Every(time.Second))
 
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.RateLimiterWithConfig(webmiddleware.RateLimiterConfig{
+router.Use(middleware.RateLimiterWithConfig(middleware.RateLimiterConfig{
 	Store: store,
 	IdentifierExtractor: func(c web.Context) (string, error) {
 		return c.Header("X-Account-ID"), nil
@@ -1117,138 +1117,138 @@ router.Use(webmiddleware.RateLimiterWithConfig(webmiddleware.RateLimiterConfig{
 
 ### Redirects Middleware
 
-#### <a id="webmiddleware-httpsnonwwwredirect"></a>webmiddleware.HTTPSNonWWWRedirect
+#### <a id="middleware-httpsnonwwwredirect"></a>middleware.HTTPSNonWWWRedirect
 
 HTTPSNonWWWRedirect redirects to https without www.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.HTTPSNonWWWRedirect())
+router.Use(middleware.HTTPSNonWWWRedirect())
 ```
 
-#### <a id="webmiddleware-httpsnonwwwredirectwithconfig"></a>webmiddleware.HTTPSNonWWWRedirectWithConfig
+#### <a id="middleware-httpsnonwwwredirectwithconfig"></a>middleware.HTTPSNonWWWRedirectWithConfig
 
 HTTPSNonWWWRedirectWithConfig returns HTTPS non-WWW redirect middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.HTTPSNonWWWRedirectWithConfig(webmiddleware.RedirectConfig{
+router.Use(middleware.HTTPSNonWWWRedirectWithConfig(middleware.RedirectConfig{
 	Code: 307,
 }))
 ```
 
-#### <a id="webmiddleware-httpsredirect"></a>webmiddleware.HTTPSRedirect
+#### <a id="middleware-httpsredirect"></a>middleware.HTTPSRedirect
 
 HTTPSRedirect redirects http requests to https.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.HTTPSRedirect())
+router.Use(middleware.HTTPSRedirect())
 
 router.GET("/docs", func(c web.Context) error {
 	return c.Text(200, "docs")
 })
 ```
 
-#### <a id="webmiddleware-httpsredirectwithconfig"></a>webmiddleware.HTTPSRedirectWithConfig
+#### <a id="middleware-httpsredirectwithconfig"></a>middleware.HTTPSRedirectWithConfig
 
 HTTPSRedirectWithConfig returns HTTPS redirect middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.HTTPSRedirectWithConfig(webmiddleware.RedirectConfig{
+router.Use(middleware.HTTPSRedirectWithConfig(middleware.RedirectConfig{
 	Code: 307,
 }))
 ```
 
-#### <a id="webmiddleware-httpswwwredirect"></a>webmiddleware.HTTPSWWWRedirect
+#### <a id="middleware-httpswwwredirect"></a>middleware.HTTPSWWWRedirect
 
 HTTPSWWWRedirect redirects to https + www.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.HTTPSWWWRedirect())
+router.Use(middleware.HTTPSWWWRedirect())
 ```
 
-#### <a id="webmiddleware-httpswwwredirectwithconfig"></a>webmiddleware.HTTPSWWWRedirectWithConfig
+#### <a id="middleware-httpswwwredirectwithconfig"></a>middleware.HTTPSWWWRedirectWithConfig
 
 HTTPSWWWRedirectWithConfig returns HTTPS+WWW redirect middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.HTTPSWWWRedirectWithConfig(webmiddleware.RedirectConfig{
+router.Use(middleware.HTTPSWWWRedirectWithConfig(middleware.RedirectConfig{
 	Code: 307,
 }))
 ```
 
-#### <a id="webmiddleware-nonwwwredirect"></a>webmiddleware.NonWWWRedirect
+#### <a id="middleware-nonwwwredirect"></a>middleware.NonWWWRedirect
 
 NonWWWRedirect redirects to the non-www host.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.NonWWWRedirect())
+router.Use(middleware.NonWWWRedirect())
 ```
 
-#### <a id="webmiddleware-nonwwwredirectwithconfig"></a>webmiddleware.NonWWWRedirectWithConfig
+#### <a id="middleware-nonwwwredirectwithconfig"></a>middleware.NonWWWRedirectWithConfig
 
 NonWWWRedirectWithConfig returns non-WWW redirect middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.NonWWWRedirectWithConfig(webmiddleware.RedirectConfig{
+router.Use(middleware.NonWWWRedirectWithConfig(middleware.RedirectConfig{
 	Code: 307,
 }))
 ```
 
-#### <a id="webmiddleware-wwwredirect"></a>webmiddleware.WWWRedirect
+#### <a id="middleware-wwwredirect"></a>middleware.WWWRedirect
 
 WWWRedirect redirects to the www host.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.WWWRedirect())
+router.Use(middleware.WWWRedirect())
 ```
 
-#### <a id="webmiddleware-wwwredirectwithconfig"></a>webmiddleware.WWWRedirectWithConfig
+#### <a id="middleware-wwwredirectwithconfig"></a>middleware.WWWRedirectWithConfig
 
 WWWRedirectWithConfig returns WWW redirect middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.WWWRedirectWithConfig(webmiddleware.RedirectConfig{
+router.Use(middleware.WWWRedirectWithConfig(middleware.RedirectConfig{
 	Code: 307,
 }))
 ```
 
 ### Reliability Middleware
 
-#### <a id="webmiddleware-recover"></a>webmiddleware.Recover
+#### <a id="middleware-recover"></a>middleware.Recover
 
 Recover returns middleware that recovers panics from the handler chain.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Recover())
+router.Use(middleware.Recover())
 
 router.GET("/panic", func(c web.Context) error {
 	panic("boom")
 })
 ```
 
-#### <a id="webmiddleware-recoverwithconfig"></a>webmiddleware.RecoverWithConfig
+#### <a id="middleware-recoverwithconfig"></a>middleware.RecoverWithConfig
 
 RecoverWithConfig returns recover middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.RecoverWithConfig(webmiddleware.RecoverConfig{
+router.Use(middleware.RecoverWithConfig(middleware.RecoverConfig{
 	DisableStack: true,
 	HandleError: func(c web.Context, err error, stack []byte) error {
 		return c.JSON(500, map[string]any{"error": "internal server error"})
@@ -1258,47 +1258,47 @@ router.Use(webmiddleware.RecoverWithConfig(webmiddleware.RecoverConfig{
 
 ### Request Lifecycle Middleware
 
-#### <a id="webmiddleware-contexttimeout"></a>webmiddleware.ContextTimeout
+#### <a id="middleware-contexttimeout"></a>middleware.ContextTimeout
 
 ContextTimeout sets a timeout on the request context.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.ContextTimeout(2 * time.Second))
+router.Use(middleware.ContextTimeout(2 * time.Second))
 
 router.GET("/reports", func(c web.Context) error {
 	return c.JSON(200, map[string]any{"ready": true})
 })
 ```
 
-#### <a id="webmiddleware-contexttimeoutwithconfig"></a>webmiddleware.ContextTimeoutWithConfig
+#### <a id="middleware-contexttimeoutwithconfig"></a>middleware.ContextTimeoutWithConfig
 
 ContextTimeoutWithConfig sets a timeout on the request context with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.ContextTimeoutWithConfig(webmiddleware.ContextTimeoutConfig{
+router.Use(middleware.ContextTimeoutWithConfig(middleware.ContextTimeoutConfig{
 	Timeout: time.Second,
 }))
 ```
 
-#### <a id="webmiddleware-defaultskipper"></a>webmiddleware.DefaultSkipper
+#### <a id="middleware-defaultskipper"></a>middleware.DefaultSkipper
 
 DefaultSkipper always runs the middleware.
 
 ```go
-fmt.Println(webmiddleware.DefaultSkipper(nil))
+fmt.Println(middleware.DefaultSkipper(nil))
 // false
 ```
 
-#### <a id="webmiddleware-requestid"></a>webmiddleware.RequestID
+#### <a id="middleware-requestid"></a>middleware.RequestID
 
 RequestID returns middleware that sets a request id header and context value.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.RequestID())
+router.Use(middleware.RequestID())
 
 router.GET("/healthz", func(c web.Context) error {
 	return c.JSON(200, map[string]any{
@@ -1307,28 +1307,28 @@ router.GET("/healthz", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-requestidwithconfig"></a>webmiddleware.RequestIDWithConfig
+#### <a id="middleware-requestidwithconfig"></a>middleware.RequestIDWithConfig
 
 RequestIDWithConfig returns RequestID middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.RequestIDWithConfig(webmiddleware.RequestIDConfig{
+router.Use(middleware.RequestIDWithConfig(middleware.RequestIDConfig{
 	TargetHeader: "X-Correlation-ID",
 	ContextKey:   "correlation_id",
 }))
 ```
 
-#### <a id="webmiddleware-requestloggerwithconfig"></a>webmiddleware.RequestLoggerWithConfig
+#### <a id="middleware-requestloggerwithconfig"></a>middleware.RequestLoggerWithConfig
 
 RequestLoggerWithConfig returns request logger middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.RequestLoggerWithConfig(webmiddleware.RequestLoggerConfig{
-	LogValuesFunc: func(c web.Context, values webmiddleware.RequestLoggerValues) error {
+router.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
+	LogValuesFunc: func(c web.Context, values middleware.RequestLoggerValues) error {
 		log.Printf("%s %s %d %s", values.Method, values.URI, values.Status, values.Latency)
 		// GET /users/42 204 125µs
 		return nil
@@ -1340,20 +1340,20 @@ router.GET("/users/:id", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-timeout"></a>webmiddleware.Timeout
+#### <a id="middleware-timeout"></a>middleware.Timeout
 
 Timeout returns a response-timeout middleware.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Timeout())
+router.Use(middleware.Timeout())
 
 router.GET("/healthz", func(c web.Context) error {
 	return c.NoContent(204)
 })
 ```
 
-#### <a id="webmiddleware-timeoutwithconfig"></a>webmiddleware.TimeoutWithConfig
+#### <a id="middleware-timeoutwithconfig"></a>middleware.TimeoutWithConfig
 
 TimeoutWithConfig returns a response-timeout middleware with config.
 Timed work may run on an isolated native adapter context. With the Echo adapter,
@@ -1365,7 +1365,7 @@ web.Context.Set and web.Context.Get instead.
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
+router.Use(middleware.TimeoutWithConfig(middleware.TimeoutConfig{
 	Timeout:      time.Second,
 	ErrorMessage: "request timed out",
 }))
@@ -1373,27 +1373,27 @@ router.Use(webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
 
 ### Security Middleware
 
-#### <a id="webmiddleware-cors"></a>webmiddleware.CORS
+#### <a id="middleware-cors"></a>middleware.CORS
 
 CORS returns Cross-Origin Resource Sharing middleware.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.CORS())
+router.Use(middleware.CORS())
 
 router.GET("/api/healthz", func(c web.Context) error {
 	return c.JSON(200, map[string]any{"ok": true})
 })
 ```
 
-#### <a id="webmiddleware-corswithconfig"></a>webmiddleware.CORSWithConfig
+#### <a id="middleware-corswithconfig"></a>middleware.CORSWithConfig
 
 CORSWithConfig returns CORS middleware with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.CORSWithConfig(webmiddleware.CORSConfig{
+router.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 	AllowOrigins: []string{"https://app.example.com"},
 	AllowMethods: []string{"GET", "POST", "PATCH"},
 }))
@@ -1403,27 +1403,27 @@ router.GET("/api/healthz", func(c web.Context) error {
 })
 ```
 
-#### <a id="webmiddleware-secure"></a>webmiddleware.Secure
+#### <a id="middleware-secure"></a>middleware.Secure
 
 Secure sets security-oriented response headers.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Secure())
+router.Use(middleware.Secure())
 
 router.GET("/", func(c web.Context) error {
 	return c.Text(200, "home")
 })
 ```
 
-#### <a id="webmiddleware-securewithconfig"></a>webmiddleware.SecureWithConfig
+#### <a id="middleware-securewithconfig"></a>middleware.SecureWithConfig
 
 SecureWithConfig sets security-oriented response headers with config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.SecureWithConfig(webmiddleware.SecureConfig{
+router.Use(middleware.SecureWithConfig(middleware.SecureConfig{
 	ReferrerPolicy:        "same-origin",
 	ContentSecurityPolicy: "default-src 'self'",
 }))
@@ -1431,27 +1431,27 @@ router.Use(webmiddleware.SecureWithConfig(webmiddleware.SecureConfig{
 
 ### Static Files Middleware
 
-#### <a id="webmiddleware-static"></a>webmiddleware.Static
+#### <a id="middleware-static"></a>middleware.Static
 
 Static serves static content from the provided root.
 
 ```go
 router := echoweb.New().Router()
-router.Use(webmiddleware.Static("public"))
+router.Use(middleware.Static("public"))
 
 router.GET("/healthz", func(c web.Context) error {
 	return c.NoContent(204)
 })
 ```
 
-#### <a id="webmiddleware-staticwithconfig"></a>webmiddleware.StaticWithConfig
+#### <a id="middleware-staticwithconfig"></a>middleware.StaticWithConfig
 
 StaticWithConfig serves static content using config.
 
 ```go
 router := echoweb.New().Router()
 
-router.Use(webmiddleware.StaticWithConfig(webmiddleware.StaticConfig{
+router.Use(middleware.StaticWithConfig(middleware.StaticConfig{
 	Root:  "public",
 	HTML5: true,
 }))

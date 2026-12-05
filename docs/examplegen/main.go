@@ -18,6 +18,7 @@ import (
 )
 
 var packageRefPatterns = map[string]*regexp.Regexp{
+	"middleware": regexp.MustCompile(`(^|[^[:alnum:]_])middleware\.`),
 	"web":        regexp.MustCompile(`(^|[^[:alnum:]_])web\.`),
 	"prometheus": regexp.MustCompile(`(^|[^[:alnum:]_])prometheus\.`),
 }
@@ -57,7 +58,7 @@ func run() error {
 		{dir: root, importPath: modPath},
 		{dir: filepath.Join(root, "adapter", "echoweb"), importPath: modPath + "/adapter/echoweb", slugPrefix: "echoweb"},
 		{dir: filepath.Join(root, "webindex"), importPath: modPath + "/webindex", slugPrefix: "webindex"},
-		{dir: filepath.Join(root, "webmiddleware"), importPath: modPath + "/webmiddleware", slugPrefix: "webmiddleware"},
+		{dir: filepath.Join(root, "middleware"), importPath: modPath + "/middleware", slugPrefix: "middleware"},
 		{dir: filepath.Join(root, "webprometheus"), importPath: modPath + "/webprometheus", slugPrefix: "webprometheus"},
 		{dir: filepath.Join(root, "webtest"), importPath: modPath + "/webtest", slugPrefix: "webtest"},
 	}
@@ -420,8 +421,8 @@ func inferImports(code, importPath string) []string {
 	if strings.Contains(code, "webindex.") {
 		addSubpackageImport(importSet, importPath, "webindex")
 	}
-	if strings.Contains(code, "webmiddleware.") {
-		addSubpackageImport(importSet, importPath, "webmiddleware")
+	if referencesPackage(code, "middleware") {
+		addSubpackageImport(importSet, importPath, "middleware")
 	}
 	if strings.Contains(code, "webprometheus.") {
 		addSubpackageImport(importSet, importPath, "webprometheus")
@@ -455,7 +456,7 @@ func addSubpackageImport(importSet map[string]bool, importPath, subpackage strin
 }
 
 func rootModuleImport(importPath string) string {
-	for _, suffix := range []string{"/adapter/echoweb", "/webindex", "/webmiddleware", "/webprometheus", "/webtest"} {
+	for _, suffix := range []string{"/adapter/echoweb", "/webindex", "/middleware", "/webprometheus", "/webtest"} {
 		if strings.HasSuffix(importPath, suffix) {
 			return strings.TrimSuffix(importPath, suffix)
 		}

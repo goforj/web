@@ -224,8 +224,8 @@ func TestRouteListHelperFunctions(t *testing.T) {
 
 	t.Run("middleware shortcode helpers", func(t *testing.T) {
 		entry := &RouteEntry{Middlewares: []string{
-			"webmiddleware.RequestID",
-			strings.Repeat("webmiddleware.ReallyLongMiddlewareName", 2),
+			"middleware.RequestID",
+			strings.Repeat("middleware.ReallyLongMiddlewareName", 2),
 		}}
 		if !shouldUseMiddlewareShortcodes([]*RouteEntry{entry}) {
 			t.Fatal("shouldUseMiddlewareShortcodes() should enable legend for long middleware cells")
@@ -248,7 +248,7 @@ func TestRouteListHelperFunctions(t *testing.T) {
 	})
 
 	t.Run("name helpers", func(t *testing.T) {
-		if got := friendlyMiddlewareCode("webmiddleware.RequestID"); got == "" {
+		if got := friendlyMiddlewareCode("middleware.RequestID"); got == "" {
 			t.Fatal("friendlyMiddlewareCode() returned empty code")
 		}
 		if got := friendlyMiddlewareCode("requestOnly"); got != "O" {
@@ -269,8 +269,8 @@ func TestRouteListHelperFunctions(t *testing.T) {
 		if got := uppercaseHint(""); got != "" {
 			t.Fatalf("uppercaseHint(empty) = %q", got)
 		}
-		pkg, fn := splitMiddlewareName("webmiddleware.RequestID")
-		if pkg != "webmiddleware" || fn != "RequestID" {
+		pkg, fn := splitMiddlewareName("middleware.RequestID")
+		if pkg != "middleware" || fn != "RequestID" {
 			t.Fatalf("splitMiddlewareName() = (%q, %q)", pkg, fn)
 		}
 		pkg, fn = splitMiddlewareName("single")

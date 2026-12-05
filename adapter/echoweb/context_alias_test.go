@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/goforj/web"
-	"github.com/goforj/web/webmiddleware"
+	"github.com/goforj/web/middleware"
 	echo "github.com/labstack/echo/v5"
 )
 
@@ -324,11 +324,11 @@ func TestContextAdapterNilDetachmentFallsBackInTimeout(t *testing.T) {
 			contextAdapter: acquireContextAdapter(native),
 		},
 	}
-	middleware := webmiddleware.TimeoutWithConfig(webmiddleware.TimeoutConfig{
+	timeout := middleware.TimeoutWithConfig(middleware.TimeoutConfig{
 		Skipper: func(web.Context) bool { return false },
 		Timeout: time.Second,
 	})
-	handler := middleware(func(ctx web.Context) error {
+	handler := timeout(func(ctx web.Context) error {
 		return ctx.Text(http.StatusAccepted, "fallback")
 	})
 	if err := handler(ctx); err != nil {
