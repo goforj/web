@@ -22,6 +22,7 @@ type discoveredRoute struct {
 	HandlerReceiverExact  bool
 	HandlerBareIdentifier bool
 	HandlerIdentityKnown  bool
+	ingressHTTPPackage    string
 	Provider              routeProvider
 	MiddlewareExprs       []string
 	EnclosingFunction     string
@@ -211,8 +212,9 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 						})
 					}
 					handlerExpr := exprString(call.Args[2])
-					handlerFn := methodNameFromHandlerExpr(handlerExpr)
-					hintPkg, hintRecv, receiverExact, identityKnown := inferHandlerHints(call.Args[2], localTypes, pf.PackageName, importPathsByAlias(pf))
+					handler, ingressHTTPPackage := unwrapIngressHandler(call.Args[2], imports, scope.modulePath, localTypes)
+					handlerFn := methodNameFromHandlerExpr(exprString(handler))
+					hintPkg, hintRecv, receiverExact, identityKnown := inferHandlerHints(handler, localTypes, pf.PackageName, importPathsByAlias(pf))
 					hintImport := inferHandlerImportHint(pf, hintPkg, scope)
 					middlewares, dynamicMiddleware := resolvedMiddlewareExprsForCall(call, 3, providerBinding, providerBindingKnown)
 					route := discoveredRoute{
@@ -224,7 +226,8 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 						HandlerImportPathHint: hintImport,
 						HandlerReceiverHint:   hintRecv,
 						HandlerReceiverExact:  receiverExact,
-						HandlerBareIdentifier: isBareHandlerIdentifier(call.Args[2]),
+						HandlerBareIdentifier: isBareHandlerIdentifier(handler),
+						ingressHTTPPackage:    ingressHTTPPackage,
 						HandlerIdentityKnown:  identityKnown,
 						Provider:              provider,
 						MiddlewareExprs:       middlewares,
@@ -668,6 +671,27 @@ func collectFuncVarTypes(fn *ast.FuncDecl) map[string]string {
 		}
 	}
 	return out
+}
+
+// unwrapIngressHandler follows only the generated GoForj adapter in the current project module.
+func unwrapIngressHandler(expr ast.Expr, imports map[string]string, modulePath string, locals map[string]string) (ast.Expr, string) {
+	call, ok := expr.(*ast.CallExpr)
+	if !ok || len(call.Args) != 2 || modulePath == "" {
+		return expr, ""
+	}
+	selector, ok := call.Fun.(*ast.SelectorExpr)
+	if !ok || selector.Sel.Name != "AdaptHandler" {
+		return expr, ""
+	}
+	pkg, ok := selector.X.(*ast.Ident)
+	if !ok || pkg.Obj != nil || locals[pkg.Name] != "" {
+		return expr, ""
+	}
+	importPath := strings.TrimSuffix(modulePath, "/") + "/internal/http"
+	if imports[pkg.Name] != importPath {
+		return expr, ""
+	}
+	return call.Args[0], importPath
 }
 
 // inferHandlerHints distinguishes package functions from receiver methods because equal symbol names cannot safely exchange handler contracts.
