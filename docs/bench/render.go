@@ -25,7 +25,6 @@ import (
 
 const (
 	snapshotSchemaVersion           = 3
-	defaultBenchmarkCount           = 7
 	defaultBenchmarkTime            = "1s"
 	minimumPublicationBenchmarkTime = time.Second
 	allowDirtyBenchmarkEnvironment  = "BENCH_ALLOW_DIRTY"
@@ -50,6 +49,7 @@ var frameworkOrder = []string{
 	"chi",
 	"gorilla_mux",
 	"httprouter",
+	"laravel_go",
 }
 
 var frameworkLabels = map[string]string{
@@ -60,6 +60,7 @@ var frameworkLabels = map[string]string{
 	"chi":         "Chi",
 	"gorilla_mux": "Gorilla Mux",
 	"httprouter":  "httprouter",
+	"laravel_go":  "Laravel Go",
 }
 
 var dependencyModules = []dependencyModule{
@@ -69,6 +70,7 @@ var dependencyModules = []dependencyModule{
 	{name: "Chi", module: "github.com/go-chi/chi/v5"},
 	{name: "Gorilla Mux", module: "github.com/gorilla/mux"},
 	{name: "httprouter", module: "github.com/julienschmidt/httprouter"},
+	{name: "Laravel Go", module: "go.laravel.com"},
 }
 
 type dependencyModule struct {
@@ -401,7 +403,7 @@ func mergeBenchmarkSample(merged *parsedBenchmarkOutput, current parsedBenchmark
 func benchmarkCount() (int, error) {
 	value := strings.TrimSpace(os.Getenv("BENCH_COUNT"))
 	if value == "" {
-		return defaultBenchmarkCount, nil
+		return len(frameworkOrder), nil
 	}
 	count, err := strconv.Atoi(value)
 	if err != nil || count < 1 {
@@ -1135,9 +1137,15 @@ func renderBenchmarkSVG(snapshot benchmarkSnapshot) ([]byte, error) {
 	environmentLines := wrapFooterItems(environmentItems, 150)
 	dependencyLines := wrapDependencyFooter(metadata.Dependencies, 150)
 	footerLineCount := len(environmentLines) + len(dependencyLines)
-	const width = 1440
-	height := 1190
-	if requiredHeight := 1146 + max(0, footerLineCount-1)*22; requiredHeight > height {
+	const (
+		width    = 1440
+		panelTop = 154
+		panelGap = 28
+	)
+	panelHeight := panelFirstRow + len(frameworkOrder)*panelRowSpacing + 10
+	footerTop := panelTop + 2*panelHeight + panelGap + 36
+	height := footerTop + 168
+	if requiredHeight := footerTop + 124 + max(0, footerLineCount-1)*22; requiredHeight > height {
 		height = requiredHeight
 	}
 	var svg strings.Builder
@@ -1158,10 +1166,10 @@ func renderBenchmarkSVG(snapshot benchmarkSnapshot) ([]byte, error) {
 	svg.WriteString(`<rect x="52" y="116" width="18" height="4" rx="2" fill="#FF5E3A"/><text x="80" y="123" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13">GoForj Web</text>` + "\n")
 	svg.WriteString(`<line x1="194" y1="118" x2="218" y2="118" stroke="#FFC24D" stroke-width="1.5"/><line x1="194" y1="114" x2="194" y2="122" stroke="#FFC24D" stroke-width="1.5"/><line x1="218" y1="114" x2="218" y2="122" stroke="#FFC24D" stroke-width="1.5"/><text x="230" y="123" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13">Observed sample min–max</text>` + "\n")
 
-	positions := [][2]int{{52, 154}, {730, 154}, {52, 584}, {730, 584}}
 	for index, panel := range panels {
-		position := positions[index]
-		if err := renderPanel(&svg, position[0], position[1], 658, 402, panel, aggregates, ranges); err != nil {
+		x := 52 + (index%2)*678
+		y := panelTop + (index/2)*(panelHeight+panelGap)
+		if err := renderPanel(&svg, x, y, 658, panelHeight, panel, aggregates, ranges); err != nil {
 			return nil, err
 		}
 	}
@@ -1172,10 +1180,10 @@ func renderBenchmarkSVG(snapshot benchmarkSnapshot) ([]byte, error) {
 	}
 	footer := fmt.Sprintf("%s · %s/%s · %s · GOMAXPROCS=%d · median of %s · benchtime=%s · revision %s",
 		metadata.GoVersion, metadata.GOOS, metadata.GOARCH, metadata.CPU, metadata.GOMAXPROCS, formatSampleCount(metadata.SampleCount), metadata.BenchmarkTime, revision)
-	svg.WriteString(`<line x1="52" y1="1022" x2="1388" y2="1022" stroke="#2A2333"/>` + "\n")
-	fmt.Fprintf(&svg, `<text x="52" y="1055" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="14">%s</text>`+"\n", escapeSVG(footer))
-	svg.WriteString(`<text x="52" y="1083" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="13">Loopback is HTTP/1.1 req/s; other panels are in-process ServeHTTP ops/s. Small differences and overlapping ranges are not rankings.</text>` + "\n")
-	footerY := 1111
+	fmt.Fprintf(&svg, `<line x1="52" y1="%d" x2="1388" y2="%d" stroke="#2A2333"/>`+"\n", footerTop, footerTop)
+	fmt.Fprintf(&svg, `<text x="52" y="%d" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="14">%s</text>`+"\n", footerTop+33, escapeSVG(footer))
+	fmt.Fprintf(&svg, `<text x="52" y="%d" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="13">Loopback is HTTP/1.1 req/s; other panels are in-process ServeHTTP ops/s. Small differences and overlapping ranges are not rankings.</text>`+"\n", footerTop+61)
+	footerY := footerTop + 89
 	for index, line := range environmentLines {
 		prefix := ""
 		if index == 0 {
@@ -1212,6 +1220,11 @@ func sampleThroughputRanges(samples []benchmarkSample) map[string]throughputRang
 	return ranges
 }
 
+const (
+	panelFirstRow   = 91
+	panelRowSpacing = 43
+)
+
 // renderPanel draws one throughput scenario using a scenario-local scale.
 func renderPanel(svg *strings.Builder, x, y, width, height int, panel panelDefinition, aggregates map[string]benchmarkAggregate, ranges map[string]throughputRange) error {
 	rows := make([]benchmarkAggregate, 0, len(frameworkOrder))
@@ -1238,7 +1251,7 @@ func renderPanel(svg *strings.Builder, x, y, width, height int, panel panelDefin
 	fmt.Fprintf(svg, `<text x="%d" y="%d" fill="#FFFFFF" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="20" font-weight="700">%s</text>`+"\n", x+22, y+34, escapeSVG(panel.title))
 	fmt.Fprintf(svg, `<text x="%d" y="%d" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="12">%s</text>`+"\n", x+22, y+56, escapeSVG(panel.subtitle))
 	for index, aggregate := range rows {
-		rowY := y + 91 + index*43
+		rowY := y + panelFirstRow + index*panelRowSpacing
 		label := frameworkLabels[aggregate.Framework]
 		color := "#746C80"
 		if aggregate.Framework == "goforj_web" {

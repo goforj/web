@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"mime"
 	"net/http"
 	"net/http/httptest"
@@ -23,6 +24,8 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/julienschmidt/httprouter"
 	"github.com/labstack/echo/v5"
+	"go.laravel.com/routing"
+	laravelweb "go.laravel.com/web"
 )
 
 const (
@@ -129,6 +132,7 @@ func stableBenchmarkFrameworks() []benchmarkFramework {
 		{name: "chi", new: newChiHandler},
 		{name: "gorilla_mux", new: newGorillaMuxHandler},
 		{name: "httprouter", new: newHTTPRouterHandler},
+		{name: "laravel_go", new: newLaravelGoHandler},
 	}
 }
 
@@ -386,6 +390,44 @@ func newGoForjWebHandler(scenario benchmarkScenario) http.Handler {
 		panic(fmt.Sprintf("unknown benchmark scenario %q", scenario))
 	}
 	return adapter
+}
+
+// newLaravelGoHandler uses Laravel's router and HTTP kernel without extra application middleware.
+func newLaravelGoHandler(scenario benchmarkScenario) http.Handler {
+	router := routing.New()
+	text := func(*laravelweb.Request) *laravelweb.Response {
+		return laravelweb.Text(plainTextBody)
+	}
+	switch scenario {
+	case staticTextScenario, livePlainTextScenario:
+		router.Get(benchmarkPath(scenario), text)
+	case pathParamJSONScenario:
+		router.Get(benchmarkRoutePath(scenario, "{id}"), func(r *laravelweb.Request) *laravelweb.Response {
+			return laravelweb.JSON(pathResponse{ID: r.PathValue("id")})
+		})
+	case middlewareScenario:
+		router.Get(benchmarkPath(scenario), text).Middleware(
+			laravelweb.MiddlewareFunc(func(r *laravelweb.Request, next laravelweb.Next) *laravelweb.Response {
+				return next(r.WithContext(context.WithValue(r.Context(), requestContextKey{}, benchmarkContextValue)))
+			}),
+			laravelweb.MiddlewareFunc(func(r *laravelweb.Request, next laravelweb.Next) *laravelweb.Response {
+				return next(r).WithHeader("X-Benchmark", benchmarkContextValue)
+			}),
+			laravelweb.MiddlewareFunc(func(r *laravelweb.Request, next laravelweb.Next) *laravelweb.Response {
+				if r.Context().Value(requestContextKey{}) != benchmarkContextValue {
+					return laravelweb.Text("missing middleware value").WithStatus(http.StatusInternalServerError)
+				}
+				return next(r)
+			}),
+		)
+	default:
+		panic(fmt.Sprintf("unknown benchmark scenario %q", scenario))
+	}
+	handler, err := router.Handler()
+	if err != nil {
+		panic(fmt.Errorf("compile Laravel Go benchmark routes: %w", err))
+	}
+	return &laravelweb.Kernel{Handler: handler, Logger: slog.New(slog.DiscardHandler)}
 }
 
 // newNetHTTPHandler builds the standard library ServeMux route for a benchmark scenario.
