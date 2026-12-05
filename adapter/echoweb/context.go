@@ -638,7 +638,7 @@ func (r *responseAdapter) currentResponse() *echo.Response {
 	return response
 }
 
-// UnwrapContext returns the underlying Echo context when the web.Context came from this adapter.
+// UnwrapContext returns the native Echo context, including through wrappers that delegate Native.
 // @group Adapter
 // Example:
 // adapter := echoweb.New()
@@ -654,10 +654,13 @@ func (r *responseAdapter) currentResponse() *echo.Response {
 // req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
 // adapter.ServeHTTP(rr, req)
 func UnwrapContext(ctx web.Context) (*echo.Context, bool) {
-	provider, ok := ctx.(echoContextProvider)
-	if !ok || provider == nil {
+	if provider, ok := ctx.(echoContextProvider); ok {
+		native := provider.echoContext()
+		return native, native != nil
+	}
+	if ctx == nil {
 		return nil, false
 	}
-	native := provider.echoContext()
-	return native, native != nil
+	native, ok := ctx.Native().(*echo.Context)
+	return native, ok && native != nil
 }

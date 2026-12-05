@@ -123,7 +123,7 @@ func normalize(routes []discoveredRoute, handlersByName map[string][]discoveredH
 			})
 		}
 
-		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Imports: h.Imports})
+		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Imports: h.Imports, ingressHTTPPackage: r.ingressHTTPPackage})
 		routePathParameters := extractPathParamsFromRoute(op.Path)
 		routePathNames := map[string]struct{}{}
 		for _, parameter := range routePathParameters {
@@ -270,6 +270,18 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 		return ranges
 	}
 	seen := map[string]struct{}{}
+	addExpression := func(expression ast.Expr) {
+		source, ok := typedRangeForNode(fset, expression)
+		if !ok {
+			return
+		}
+		key := typedSourceKey(source)
+		if _, exists := seen[key]; exists {
+			return
+		}
+		seen[key] = struct{}{}
+		ranges = append(ranges, source)
+	}
 	for _, route := range routes {
 		if normalizeMethodExpr(route.MethodExpr) == "getws" {
 			continue
@@ -279,7 +291,7 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 			continue
 		}
 		handler := resolution.Handler
-		contextReceivers := handlerContextReceivers(handler.Decl, handler.Imports)
+		contextReceivers := handlerContextReceivers(handler.Decl, handler.Imports, route.ingressHTTPPackage)
 		ast.Inspect(handler.Decl.Body, func(node ast.Node) bool {
 			if _, nestedFunction := node.(*ast.FuncLit); nestedFunction {
 				// Contract roots must match the outer handler evidence collected by analyzeHandlerWithTypes.
@@ -297,6 +309,10 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 			if !direct {
 				return true
 			}
+			if route.ingressHTTPPackage != "" && len(call.Args) > 0 &&
+				selector.Sel.Name != "File" && supportsResponseMethod(api, selector.Sel.Name) {
+				addExpression(call.Args[0])
+			}
 			var expression ast.Expr
 			switch selector.Sel.Name {
 			case "Bind":
@@ -308,19 +324,9 @@ func selectedHandlerContractExpressions(routes []discoveredRoute, handlersByName
 					expression = call.Args[1]
 				}
 			}
-			if expression == nil {
-				return true
+			if expression != nil {
+				addExpression(expression)
 			}
-			source, ok := typedRangeForNode(fset, expression)
-			if !ok {
-				return true
-			}
-			key := typedSourceKey(source)
-			if _, exists := seen[key]; exists {
-				return true
-			}
-			seen[key] = struct{}{}
-			ranges = append(ranges, source)
 			return true
 		})
 	}
