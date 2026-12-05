@@ -469,6 +469,11 @@ func TestContextAdapterJSONSupportsRawResponseWriters(t *testing.T) {
 		t.Fatal("raw response writer unexpectedly exposed Echo response bookkeeping")
 	}
 
+	adapted.SetHeader("X-Response", "custom")
+	if got := response.Header().Get("X-Response"); got != "custom" {
+		t.Fatalf("X-Response = %q, want custom", got)
+	}
+
 	if err := adapted.JSON(http.StatusAccepted, map[string]bool{"ok": true}); err != nil {
 		t.Fatalf("JSON: %v", err)
 	}
