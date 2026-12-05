@@ -99,7 +99,7 @@ The quick start owns the `http.Server` directly to keep the first example small.
 | Start with | Use it when |
 | --- | --- |
 | `echoweb.New()` and `router.GET(...)` | Routes are registered directly and your application owns the `http.Server`. |
-| `web.NewRouteGroup(...)` and `web.RegisterRoutes(...)` | Routes should be reusable declarations for reporting, indexing, or framework-managed App composition. |
+| `web.NewRouteGroup(...)` and `web.RegisterRoutes(...)` | Routes should be reusable declarations for grouped registration, reporting, and indexing. |
 | `echoweb.NewServer(...)` | The adapter should register route groups and own graceful HTTP shutdown. |
 | `echoweb.Wrap(engine)` | An existing Echo engine needs to expose the app-facing `web.Router` contract. |
 
@@ -112,7 +112,7 @@ The quick start owns the `http.Server` directly to keep the first example small.
 | [`webmiddleware`](https://pkg.go.dev/github.com/goforj/web/webmiddleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
 | [`webprometheus`](https://pkg.go.dev/github.com/goforj/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
 | [`webindex`](https://pkg.go.dev/github.com/goforj/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
-| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Lightweight contexts for isolated handler tests. |
+| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Isolated handler tests and OpenAPI response checks. |
 
 ## Common workflows
 
@@ -214,6 +214,30 @@ func TestHealthHandler(t *testing.T) {
 }
 ```
 
+### Check an OpenAPI contract
+
+Validate a response from any `http.Handler` against a self-contained OpenAPI JSON or YAML document. Pass your handler and document bytes to a normal Go test helper:
+
+```go
+func checkUserResponse(t *testing.T, handler http.Handler, spec []byte) {
+	t.Helper()
+	contract, err := webtest.NewOpenAPIContract(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/users/42", nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	if err := contract.ValidateResponse(req, rec.Result()); err != nil {
+		t.Fatal(err)
+	}
+}
+```
+
+Reuse the loaded contract across cases. Pass an `*http.Response` from a recorder or an HTTP client. If the document declares a server URL, use that URL in the request used for validation. Assert the expected status separately when a test should accept only one of the operation's documented responses.
+
 ### Expose Prometheus metrics
 
 Use one metrics instance for both middleware and scraping. An explicit registry keeps collector ownership local to the application.
@@ -272,7 +296,7 @@ router.GETWS("/ws", func(c web.Context, conn web.WebSocketConn) error {
 
 ## Echo escape hatches
 
-Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` expose the underlying implementation when a framework-specific integration genuinely needs it.
+Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
 
 If an application only needs Echo and benefits from its full native API everywhere, using Echo directly is reasonable. `web` earns its place when the smaller handler contract, route declarations, shared middleware surface, testing helpers, metrics, or source-aware indexing are useful application boundaries.
 
@@ -318,7 +342,7 @@ Whiskers in every panel show the observed sample minimum and maximum. The first 
 
 Bars are scaled independently within each panel, and small differences should not be treated as rankings. These are microbenchmarks and loopback ceilings, not production capacity forecasts.
 
-Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `265ce6af5542`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:8304b10064821a89fd51edc8f614985c3e5430d822f40b84eb5468bfa654e4d8`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0.
+Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `057e451cd1de`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:a146227db19ae82fe964a68495f54bba20d882b0efcedcfa3ad6f393ccb42b74`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0.
 
 Fiber is omitted because its `fasthttp` engine is not directly comparable in this shared `net/http` suite. See the [benchmark methodology](docs/bench/README.md) and [recorded sample rows](docs/bench/benchmarks_rows.json).
 
@@ -353,7 +377,7 @@ make bench-svg
 | **Prometheus** | [Default](#webprometheus-default) · [Handler](#webprometheus-handler) · [Metrics.Handler](#webprometheus-metrics-handler) · [Metrics.Middleware](#webprometheus-metrics-middleware) · [Middleware](#webprometheus-middleware) · [MustNew](#webprometheus-mustnew) · [New](#webprometheus-new) · [RunPushGatewayGatherer](#webprometheus-runpushgatewaygatherer) · [WriteGatheredMetrics](#webprometheus-writegatheredmetrics) |
 | **Route Reporting** | [BuildRouteEntries](#buildrouteentries) · [RenderRouteTable](#renderroutetable) |
 | **Routing** | [MountRouter](#mountrouter) · [NewRoute](#newroute) · [NewRouteGroup](#newroutegroup) · [NewWebSocketRoute](#newwebsocketroute) · [RegisterRoutes](#registerroutes) · [Route.Handler](#route-handler) · [Route.HandlerName](#route-handlername) · [Route.IsWebSocket](#route-iswebsocket) · [Route.Method](#route-method) · [Route.MiddlewareNames](#route-middlewarenames) · [Route.Middlewares](#route-middlewares) · [Route.Path](#route-path) · [Route.WebSocketHandler](#route-websockethandler) · [Route.WithMiddlewareNames](#route-withmiddlewarenames) · [RouteGroup.MiddlewareNames](#routegroup-middlewarenames) · [RouteGroup.Middlewares](#routegroup-middlewares) · [RouteGroup.RoutePrefix](#routegroup-routeprefix) · [RouteGroup.Routes](#routegroup-routes) · [RouteGroup.WithMiddlewareNames](#routegroup-withmiddlewarenames) |
-| **Testing** | [NewContext](#webtest-newcontext) |
+| **Testing** | [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) |
 
 
 ## API Reference
@@ -467,7 +491,7 @@ fmt.Println(rr.Code)
 
 #### <a id="echoweb-unwrapcontext"></a>echoweb.UnwrapContext
 
-UnwrapContext returns the underlying Echo context when the web.Context came from this adapter.
+UnwrapContext returns the native Echo context, including through wrappers that delegate Native.
 
 ```go
 adapter := echoweb.New()
@@ -1832,6 +1856,19 @@ ctx := webtest.NewContext(req, nil, "/users/:id", webtest.PathParams{"id": "42"}
 fmt.Println(ctx.Param("id"), ctx.Query("expand"))
 // 42 roles
 ```
+
+#### <a id="webtest-newopenapicontract"></a>webtest.NewOpenAPIContract
+
+NewOpenAPIContract loads and validates a self-contained OpenAPI JSON or YAML document.
+The returned contract can be reused across tests.
+
+#### <a id="webtest-openapicontract-validateresponse"></a>webtest.OpenAPIContract.ValidateResponse
+
+ValidateResponse checks the documented status, headers, media type, and body schema.
+Pass the request that produced the response, using a server URL from the document when one is declared.
+HEAD and 304 responses are checked for status and headers. When validation reads a body successfully,
+it closes the original stream and replaces it with a readable copy. Pass a decoded body when you are
+testing an encoded response. Each call requires its own response.
 <!-- api:embed:end -->
 
 ## Development
