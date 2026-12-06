@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -21,6 +22,14 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/goforj/web"
 	"github.com/goforj/web/adapter/echoweb"
+	"github.com/goravel/framework/contracts/config"
+	goravelfoundation "github.com/goravel/framework/contracts/foundation"
+	goravelhttp "github.com/goravel/framework/contracts/http"
+	"github.com/goravel/framework/facades"
+	"github.com/goravel/framework/foundation"
+	goravelweb "github.com/goravel/framework/http"
+	"github.com/goravel/framework/log"
+	goravelgin "github.com/goravel/gin"
 	"github.com/gorilla/mux"
 	"github.com/julienschmidt/httprouter"
 	"github.com/labstack/echo/v5"
@@ -133,6 +142,7 @@ func stableBenchmarkFrameworks() []benchmarkFramework {
 		{name: "gorilla_mux", new: newGorillaMuxHandler},
 		{name: "httprouter", new: newHTTPRouterHandler},
 		{name: "laravel_go", new: newLaravelGoHandler},
+		{name: "goravel", new: newGoravelHandler},
 	}
 }
 
@@ -428,6 +438,79 @@ func newLaravelGoHandler(scenario benchmarkScenario) http.Handler {
 		panic(fmt.Errorf("compile Laravel Go benchmark routes: %w", err))
 	}
 	return &laravelweb.Kernel{Handler: handler, Logger: slog.New(slog.DiscardHandler)}
+}
+
+// goravelBenchmarkConfig boots the providers needed by the Gin driver's built-in middleware.
+var goravelBenchmarkConfig = sync.OnceValue(func() config.Config {
+	app := foundation.Setup().
+		WithConfig(func() {
+			facades.Config().Add("app.debug", false)
+		}).
+		WithProviders(func() []goravelfoundation.ServiceProvider {
+			return []goravelfoundation.ServiceProvider{
+				&goravelweb.ServiceProvider{},
+				&log.ServiceProvider{},
+				&goravelgin.ServiceProvider{},
+			}
+		}).
+		Create()
+	return app.MakeConfig()
+})
+
+// newGoravelHandler builds a route using Goravel's Gin driver and default global middleware.
+func newGoravelHandler(scenario benchmarkScenario) http.Handler {
+	router, err := goravelgin.NewRoute(goravelBenchmarkConfig(), map[string]any{"driver": "gin"})
+	if err != nil {
+		panic(fmt.Errorf("create Goravel benchmark router: %w", err))
+	}
+	text := func(ctx goravelhttp.Context) goravelhttp.Response {
+		return ctx.Response().String(http.StatusOK, plainTextBody)
+	}
+	switch scenario {
+	case staticTextScenario, livePlainTextScenario:
+		router.Get(benchmarkPath(scenario), text)
+	case pathParamJSONScenario:
+		router.Get(benchmarkRoutePath(scenario, "{id}"), func(ctx goravelhttp.Context) goravelhttp.Response {
+			return ctx.Response().Json(http.StatusOK, pathResponse{ID: ctx.Request().Route("id")})
+		})
+	case middlewareScenario:
+		router.Middleware(
+			goravelBenchmarkMiddleware{"benchmark:set", func(ctx goravelhttp.Context) {
+				ctx.WithValue(benchmarkContextKey, benchmarkContextValue)
+				ctx.Request().Next()
+			}},
+			goravelBenchmarkMiddleware{"benchmark:header", func(ctx goravelhttp.Context) {
+				ctx.Response().Header("X-Benchmark", benchmarkContextValue)
+				ctx.Request().Next()
+			}},
+			goravelBenchmarkMiddleware{"benchmark:validate", func(ctx goravelhttp.Context) {
+				if ctx.Value(benchmarkContextKey) != benchmarkContextValue {
+					ctx.Request().Abort(http.StatusInternalServerError)
+					return
+				}
+				ctx.Request().Next()
+			}},
+		).Get(benchmarkPath(scenario), text)
+	default:
+		panic(fmt.Sprintf("unknown benchmark scenario %q", scenario))
+	}
+	return router
+}
+
+// goravelBenchmarkMiddleware retains a distinct Goravel signature for each measured step.
+type goravelBenchmarkMiddleware struct {
+	signature string
+	handle    func(goravelhttp.Context)
+}
+
+// Handle invokes the step through Goravel's middleware contract.
+func (m goravelBenchmarkMiddleware) Handle(ctx goravelhttp.Context) {
+	m.handle(ctx)
+}
+
+// Signature identifies the step in Goravel's route middleware registry.
+func (m goravelBenchmarkMiddleware) Signature() string {
+	return m.signature
 }
 
 // newNetHTTPHandler builds the standard library ServeMux route for a benchmark scenario.

@@ -6,11 +6,13 @@ Snapshot schema 3 intentionally requires a fresh measurement when upgrading from
 
 ## Compared Stacks
 
-The suite compares GoForj Web with the `net/http` standard library, Echo, Gin, Chi, Gorilla Mux, httprouter, and Laravel Go. Every entry implements `http.Handler`, so the same requests, semantic endpoint contract, and Go benchmark harness exercise each stack through its idiomatic APIs.
+The suite compares GoForj Web with the `net/http` standard library, Echo, Gin, Chi, Gorilla Mux, httprouter, Laravel Go, and Goravel with its Gin driver. Every entry implements `http.Handler`, so the same requests, semantic endpoint contract, and Go benchmark harness exercise each stack through its idiomatic APIs.
 
 Echo is pinned to the version used by GoForj Web. This keeps the direct Echo row useful for measuring the cost of GoForj Web's application-facing abstraction instead of mixing in a runtime-version change.
 
 Laravel Go uses its public router and HTTP kernel with its native text, JSON, and middleware APIs. The HTTP kernel includes its standard request bookkeeping. The harness discards request logs and enables no session or other application middleware beyond the measured stages. The benchmark module requires Go 1.27 for `go.laravel.com`.
+
+Goravel uses its native router and response APIs through its Gin driver. The driver keeps its global middleware, including the request timeout. Gin's direct row uses the same Gin release. The Goravel row pins development commits for both Goravel and its driver. Those commits use the OpenTelemetry logging API required by the shared suite with Laravel Go. The snapshot records both revisions.
 
 Fiber is not included because its native server is based on `fasthttp`. Running Fiber through a `net/http` adapter would measure conversion overhead, while placing native Fiber dispatch beside `ServeHTTP` would compare different server contracts. A separate native-server benchmark would be required for a defensible Fiber comparison.
 
@@ -47,7 +49,7 @@ For benchmark artifacts, CI runs only the render-only publication check. It veri
 
 The measurement command fixes `GOMAXPROCS` to one and records the Go version, operating system, architecture, CPU, kernel, module versions, sample count, benchmark duration, repository revision, working-tree state, source fingerprint, and material Go build settings (`GOFLAGS`, `GOEXPERIMENT`, `GODEBUG`, `CGO_ENABLED`, and the active architecture tuning variable). The default sample count matches the number of stacks. Each sample measures all stacks in a separate benchmark process. Their framework order rotates so every stack occupies every run-order position exactly once, distributing startup, CPU-frequency, and thermal effects instead of consistently favoring one row. The loopback case therefore measures warm, single-connection HTTP/1.1 throughput rather than maximum concurrent server capacity.
 
-Set `BENCH_COUNT` to a multiple of the number of stacks for a longer publication run. With eight stacks, use 16 for two complete rotations. Publication requires a time-based `BENCHTIME` of at least `1s` and rejects incomplete rotations. Local preview runs may use a smaller count or shorter benchmark time when turnaround matters more than balanced results.
+Set `BENCH_COUNT` to a multiple of the number of stacks for a longer publication run. With nine stacks, use 18 for two complete rotations. Publication requires a time-based `BENCHTIME` of at least `1s` and rejects incomplete rotations. Local preview runs may use a smaller count or shorter benchmark time when turnaround matters more than balanced results.
 
 Each displayed value is the median of the recorded samples, and bars are scaled independently within each panel. Whiskers in every panel show the observed sample minimum and maximum. Middleware added latency is paired by process: the renderer subtracts a stack's plaintext result from its middleware result for each sample, then displays the median of those differences. Use the raw rows to inspect the complete spread; small differences are not rankings, and absolute numbers from different hardware or Go versions are not directly comparable.
 

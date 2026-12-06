@@ -50,6 +50,7 @@ var frameworkOrder = []string{
 	"gorilla_mux",
 	"httprouter",
 	"laravel_go",
+	"goravel",
 }
 
 var frameworkLabels = map[string]string{
@@ -61,6 +62,7 @@ var frameworkLabels = map[string]string{
 	"gorilla_mux": "Gorilla Mux",
 	"httprouter":  "httprouter",
 	"laravel_go":  "Laravel Go",
+	"goravel":     "Goravel (Gin)",
 }
 
 var dependencyModules = []dependencyModule{
@@ -71,6 +73,8 @@ var dependencyModules = []dependencyModule{
 	{name: "Gorilla Mux", module: "github.com/gorilla/mux"},
 	{name: "httprouter", module: "github.com/julienschmidt/httprouter"},
 	{name: "Laravel Go", module: "go.laravel.com"},
+	{name: "Goravel", module: "github.com/goravel/framework"},
+	{name: "Goravel Gin", module: "github.com/goravel/gin"},
 }
 
 type dependencyModule struct {
