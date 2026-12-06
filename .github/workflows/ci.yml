@@ -28,21 +28,34 @@ jobs:
           go-version: "1.26.0"
           cache: false
 
-      - name: Validate every Go module on the minimum version
+      - name: Validate library and example modules on Go 1.26
         run: |
           mapfile -t modules < <(find . -type f -name go.mod -not -path './.git/*' -not -path './vendor/*' -print | LC_ALL=C sort)
           test "${#modules[@]}" -gt 0
           for module in "${modules[@]}"; do
+            if [ "$module" = "./docs/go.mod" ]; then
+              continue
+            fi
             (
               cd "$(dirname "$module")"
               go mod tidy -diff
               go test ./...
               go vet ./...
-              if [ "$module" = "./docs/go.mod" ]; then
-                go test -tags=benchrender ./...
-              fi
             )
           done
+
+      - name: Set up the benchmark module's minimum Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: docs/go.mod
+          cache: false
+
+      - name: Validate the benchmark module at its minimum Go version
+        working-directory: docs
+        run: |
+          go mod tidy -diff
+          go test -tags=benchrender ./...
+          go vet -tags=benchrender ./...
 
   unit:
     runs-on: ubuntu-latest
