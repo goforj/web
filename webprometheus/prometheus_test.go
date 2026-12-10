@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
 	"goforj.dev/web"
 	"goforj.dev/web/adapter/echoweb"
 	"goforj.dev/web/webtest"
-	"github.com/prometheus/client_golang/prometheus"
 )
 
 func TestMiddlewareAndHandlerExposePrometheusMetrics(t *testing.T) {

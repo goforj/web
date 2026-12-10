@@ -6,9 +6,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"goforj.dev/web"
 	"github.com/gorilla/websocket"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 type groupLike interface {

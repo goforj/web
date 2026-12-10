@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"goforj.dev/web"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 // TestRootMiddlewareReusesDispatchContinuation prevents a router-bound method allocation on every request.

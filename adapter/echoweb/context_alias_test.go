@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
+	echo "github.com/labstack/echo/v5"
 	"goforj.dev/web"
 	"goforj.dev/web/middleware"
-	echo "github.com/labstack/echo/v5"
 )
 
 // contextAliasJSONSerializer records configured serializer use and can inject a serialization failure.

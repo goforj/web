@@ -6,9 +6,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/labstack/echo/v5"
 	"goforj.dev/web"
 	"goforj.dev/web/middleware"
-	"github.com/labstack/echo/v5"
 )
 
 // TestSchemeProxyTrust verifies that the adapter preserves Echo's trusted-peer boundary.

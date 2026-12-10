@@ -3,8 +3,8 @@ package echoweb
 import (
 	"net/http"
 
-	"goforj.dev/web"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 // Adapter owns an Echo engine while exposing the app-facing web.Router contract.

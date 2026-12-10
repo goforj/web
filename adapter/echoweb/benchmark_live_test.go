@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"goforj.dev/web"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 func BenchmarkEchoLivePlainText(b *testing.B) {

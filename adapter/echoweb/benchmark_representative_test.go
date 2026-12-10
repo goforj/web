@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"goforj.dev/web"
-	"goforj.dev/web/middleware"
 	echo "github.com/labstack/echo/v5"
 	echomiddleware "github.com/labstack/echo/v5/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/middleware"
 )
 
 func BenchmarkEchoRepresentative(b *testing.B) {
