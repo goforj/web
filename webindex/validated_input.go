@@ -171,7 +171,7 @@ func selectedInputField(expr ast.Expr, model, rules *ast.Ident) (string, bool) {
 			}
 			return member.Sel.Name, optional
 		}
-		optional = optional || sel.Sel.Name == "Optional"
+		optional = optional || sel.Sel.Name == "Optional" || sel.Sel.Name == "RequiredWhen"
 		expr = sel.X
 	}
 }
