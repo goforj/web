@@ -12,7 +12,6 @@ import (
 	"github.com/goforj/validation/input"
 	"github.com/goforj/web"
 	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/webtest"
 )
 
 // TestBindValid exercises the default adapter error renderer and the body limit during reads.
@@ -61,14 +60,21 @@ func (s unavailableInput) Decode(context.Context, io.Reader) (*string, error) { 
 // TestBindValidPropagatesErrors keeps application failures distinct from malformed payloads.
 func TestBindValidPropagatesErrors(t *testing.T) {
 	want := errors.New("reader unavailable")
-	req := httptest.NewRequest(http.MethodPost, "/posts", strings.NewReader("{}"))
-	ctx := webtest.NewContext(req, httptest.NewRecorder(), "/posts", nil)
-	if _, err := web.BindValid(ctx, unavailableInput{want}); err != want {
-		t.Fatalf("operational error = %v", err)
-	}
-	req.Body = nil
-	_, err := web.BindValid(ctx, unavailableInput{want})
-	if !errors.Is(err, io.EOF) || err.Error() != "invalid_payload" {
-		t.Fatalf("missing body error = %v", err)
+	app := echoweb.New()
+	app.Router().POST("/posts", func(ctx web.Context) error {
+		if _, err := web.BindValid(ctx, unavailableInput{want}); err != want {
+			t.Fatalf("operational error = %v", err)
+		}
+		ctx.Request().Body = nil
+		_, err := web.BindValid(ctx, unavailableInput{want})
+		if !errors.Is(err, io.EOF) || err.Error() != "invalid_payload" {
+			t.Fatalf("missing body error = %v", err)
+		}
+		return ctx.NoContent(http.StatusNoContent)
+	})
+	rec := httptest.NewRecorder()
+	app.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/posts", strings.NewReader("{}")))
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("handler response = %d", rec.Code)
 	}
 }
