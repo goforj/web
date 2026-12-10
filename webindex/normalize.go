@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/goforj/str"
+	"goforj.dev/str/v3"
 )
 
 // handlerResolution retains both the selected symbol and ambiguity evidence used by normalization diagnostics.

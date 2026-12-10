@@ -20,7 +20,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/goforj/str"
+	"goforj.dev/str/v3"
 	"golang.org/x/tools/go/packages"
 )
 

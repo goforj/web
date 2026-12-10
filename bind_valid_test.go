@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/validation/input"
+	"goforj.dev/validation/input"
 	"goforj.dev/web"
 	"goforj.dev/web/adapter/echoweb"
 )
