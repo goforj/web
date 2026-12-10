@@ -1,10 +1,10 @@
-module github.com/goforj/web/examples
+module goforj.dev/web/examples
 
 go 1.26.0
 
 require (
-	github.com/goforj/web v0.0.0
 	github.com/prometheus/client_golang v1.25.0
+	goforj.dev/web v0.0.0
 	golang.org/x/time v0.16.0
 )
 
@@ -14,7 +14,6 @@ require (
 	github.com/getkin/kin-openapi v0.153.0 // indirect
 	github.com/go-openapi/jsonpointer v0.22.5 // indirect
 	github.com/go-openapi/swag/jsonname v0.25.5 // indirect
-	github.com/goforj/str v1.3.0 // indirect
 	github.com/gorilla/mux v1.8.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
 	github.com/labstack/echo/v5 v5.4.7 // indirect
@@ -25,6 +24,7 @@ require (
 	github.com/prometheus/procfs v0.22.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
+	goforj.dev/str/v3 v3.1.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
@@ -34,4 +34,4 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace github.com/goforj/web => ./..
+replace goforj.dev/web => ./..

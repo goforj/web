@@ -3,7 +3,7 @@ package middleware
 import (
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // RequestLoggerValues are the values captured by request logger middleware.

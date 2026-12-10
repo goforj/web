@@ -4,7 +4,7 @@ package controllers
 import (
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // PublicController exposes routes that do not require authentication.

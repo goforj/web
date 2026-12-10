@@ -34,7 +34,7 @@ func TestRenderBenchmarks(t *testing.T) {
 func TestParseBenchmarkOutput(t *testing.T) {
 	output := []byte(`goos: linux
 goarch: amd64
-pkg: github.com/goforj/web/docs/bench
+pkg: goforj.dev/web/docs/bench
 cpu: Example CPU & Friends
 BenchmarkHTTPStacks/static_text/goforj_web-1  2000000  125.5 ns/op  7968127 req/s  32 B/op  2 allocs/op
 BenchmarkHTTPStacks/static_text/goforj_web-1  1900000  1.30e+02 ns/op  30 B/op  1 allocs/op
@@ -700,7 +700,7 @@ func testBenchmarkSnapshot(sampleCount int) benchmarkSnapshot {
 			},
 			Dependencies: []dependencyVersion{
 				{Name: "net/http", Module: "standard library", Version: "go1.25.0"},
-				{Name: "GoForj Web", Module: "github.com/goforj/web", Version: "local checkout"},
+				{Name: "GoForj Web", Module: "goforj.dev/web", Version: "local checkout"},
 				{Name: "Echo", Module: "github.com/labstack/echo/v5", Version: "v5.1.0"},
 			},
 		},

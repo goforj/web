@@ -61,7 +61,7 @@ func TestInputSchemaFallbacks(t *testing.T) {
 			t.Errorf("%s selected %s", source, field)
 		}
 	}
-	src := "package app\nimport input \"github.com/goforj/validation/input\"\ntype Model struct { Flag bool; Score float64; Hidden int `json:\"-\"` }; var rules = input.Define(func(p *Model, r *input.Rules){r.Field(&p.Flag); r.Field(&p.Score)})"
+	src := "package app\nimport input \"goforj.dev/validation/input\"\ntype Model struct { Flag bool; Score float64; Hidden int `json:\"-\"` }; var rules = input.Define(func(p *Model, r *input.Rules){r.Field(&p.Flag); r.Field(&p.Score)})"
 	file, err := parser.ParseFile(token.NewFileSet(), "app/input.go", src, 0)
 	if err != nil {
 		t.Fatal(err)

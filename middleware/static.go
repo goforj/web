@@ -10,7 +10,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // StaticConfig configures static file serving.

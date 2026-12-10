@@ -20,8 +20,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-chi/chi/v5"
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
 	"github.com/goravel/framework/contracts/config"
 	goravelfoundation "github.com/goravel/framework/contracts/foundation"
 	goravelhttp "github.com/goravel/framework/contracts/http"
@@ -35,6 +33,8 @@ import (
 	"github.com/labstack/echo/v5"
 	"go.laravel.com/routing"
 	laravelweb "go.laravel.com/web"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
 )
 
 const (

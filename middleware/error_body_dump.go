@@ -5,7 +5,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // ErrorBodyDumpHandler receives non-success response bodies.

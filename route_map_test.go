@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // TestRouteMapMountOrderAndIsolation covers root mounts, derived middleware, and independent siblings.

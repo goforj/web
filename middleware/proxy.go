@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // ProxyTarget is an upstream target.

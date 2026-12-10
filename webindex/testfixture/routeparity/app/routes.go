@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/webindex/testfixture/routeparity/controllers"
+	"goforj.dev/web"
+	"goforj.dev/web/webindex/testfixture/routeparity/controllers"
 )
 
 // ProvideRoutes composes public and protected providers in the same shape generated GoForj apps use.

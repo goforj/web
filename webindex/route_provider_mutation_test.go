@@ -15,7 +15,7 @@ func TestRunRejectsMutatedOrEscapedProviderRouteValues(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func replace(routes []web.Route, replacement web.Route) { routes[0] = replacement }
@@ -79,7 +79,7 @@ func (c *Controller) RequireAuth(next web.Handler) web.Handler { return next }
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/providerrouteflow/internal/report"
 )
 func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
@@ -135,7 +135,7 @@ func TestRunExcludesRouteConstructorsInsideClosures(t *testing.T) {
 		"routes/routes.go": `package routes
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 func register(callback func()) {}
 func Routes() []web.Route {
@@ -170,7 +170,7 @@ func TestRunRejectsMutatedInlineCompositionRoutes(t *testing.T) {
 		"app/routes.go": `package app
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 func ProvideRoutes() []web.RouteGroup {
 	protected := web.NewRoute(http.MethodGet, "/protected", protectedHandler, requireAuth)

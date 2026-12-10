@@ -30,7 +30,7 @@ const (
 	// indexCacheAnalyzerEpoch must change with analyzer semantics, including local development replacements whose module version remains devel.
 	indexCacheAnalyzerEpoch = "goforj-webindex-analysis-v2"
 	// indexCacheAnalyzerModulePath identifies the executing analyzer in Go build metadata.
-	indexCacheAnalyzerModulePath = "github.com/goforj/web"
+	indexCacheAnalyzerModulePath = "goforj.dev/web"
 	// indexCacheTypedDependencyEpoch invalidates incremental state whenever the dependency model changes without changing analyzer output semantics.
 	indexCacheTypedDependencyEpoch = "goforj-webindex-typed-dependencies-v1"
 	// indexCacheMaximumSize bounds memory consumed by a corrupt or unexpectedly large cache entry.

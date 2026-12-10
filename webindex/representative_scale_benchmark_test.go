@@ -299,7 +299,7 @@ func writeRepresentativeScaleFixture(t testing.TB) representativeScaleFixture {
 	t.Setenv("GOPACKAGESDRIVER", "off")
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
-	writeRepresentativeScaleFile(t, filepath.Join(root, "go.mod"), "module example.com/representativescale\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => "+filepath.ToSlash(webRoot)+"\n")
+	writeRepresentativeScaleFile(t, filepath.Join(root, "go.mod"), "module example.com/representativescale\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => "+filepath.ToSlash(webRoot)+"\n")
 	writeRepresentativeScaleFile(t, filepath.Join(root, ".env"), "APP_NAME=Representative Scale Fixture\n")
 
 	for packageIndex := 0; packageIndex < representativeScaleHandlerPackages; packageIndex++ {
@@ -395,7 +395,7 @@ type Problem struct {
 func representativeScaleHandlerSource(packageIndex, fileIndex, operationCount int) string {
 	var builder strings.Builder
 	fmt.Fprintf(&builder, "package h%02d\n\n", packageIndex)
-	builder.WriteString("import \"github.com/goforj/web\"\n\n")
+	builder.WriteString("import \"goforj.dev/web\"\n\n")
 	if fileIndex == 0 {
 		builder.WriteString("// Controller groups the package's scale-fixture routes.\n")
 		builder.WriteString("type Controller struct{}\n\n")

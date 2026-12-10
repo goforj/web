@@ -13,8 +13,8 @@ import (
 func TestRunIndexesAdaptedIngressHandler(t *testing.T) {
 	root := t.TempDir()
 	writeFixtureFiles(t, root, map[string]string{
-		"go.mod":         "module example.com/ingress\n\ngo 1.26\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => ./webstub\n",
-		"webstub/go.mod": "module github.com/goforj/web\n\ngo 1.26\n",
+		"go.mod":         "module example.com/ingress\n\ngo 1.26\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => ./webstub\n",
+		"webstub/go.mod": "module goforj.dev/web\n\ngo 1.26\n",
 		"webstub/web.go": `package web
 type Context interface {
 	Param(string) string
@@ -28,7 +28,7 @@ func NewRouteGroup(string, []Route) RouteGroup { return RouteGroup{} }
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	server "example.com/ingress/internal/http"
 )
 func ProvideRoutes(resources server.Resources) []web.RouteGroup {
@@ -43,7 +43,7 @@ func status(r *server.Request) error {
 }
 `,
 		"internal/http/ingress_request_gen.go": `package http
-import "github.com/goforj/web"
+import "goforj.dev/web"
 const StatusOK = 200
 type Request struct { web.Context }
 type Resources struct{}

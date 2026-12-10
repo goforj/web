@@ -2,8 +2,8 @@
 package app
 
 import (
-	"github.com/goforj/web"
-	"github.com/goforj/web/webindex/testfixture/routemutation/controllers"
+	"goforj.dev/web"
+	"goforj.dev/web/webindex/testfixture/routemutation/controllers"
 )
 
 // ProvideRoutes returns the actual runtime group for the route-mutation fixture.

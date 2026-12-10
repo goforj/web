@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/webindex"
-	"github.com/goforj/web/webindex/testfixture/routeparity/app"
-	"github.com/goforj/web/webindex/testfixture/routeparity/controllers"
+	"goforj.dev/web"
+	"goforj.dev/web/webindex"
+	"goforj.dev/web/webindex/testfixture/routeparity/app"
+	"goforj.dev/web/webindex/testfixture/routeparity/controllers"
 )
 
 // TestRunMatchesRuntimeRouteComposition proves source indexing exposes the same method/path surface as runtime registration.

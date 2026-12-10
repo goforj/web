@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
 	"github.com/gorilla/websocket"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 // wrappingEchoRouter models a custom router that decorates the selected handler at dispatch time.

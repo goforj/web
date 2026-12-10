@@ -32,7 +32,7 @@ func validatedInputs(files []*parsedFile) map[string]*inputPackage {
 					continue
 				}
 				call, ok := value.Values[0].(*ast.CallExpr)
-				if !ok || !packageCall(call, imports, "github.com/goforj/validation/input", "Define") || len(call.Args) != 1 {
+				if !ok || !packageCall(call, imports, "goforj.dev/validation/input", "Define") || len(call.Args) != 1 {
 					continue
 				}
 				fn, ok := call.Args[0].(*ast.FuncLit)

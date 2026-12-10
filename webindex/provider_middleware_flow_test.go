@@ -15,7 +15,7 @@ func TestRunBindsProviderVariadicMiddlewareActuals(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	forj "github.com/goforj/web"
+	forj "goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes(officer ...forj.Middleware) []forj.Route {
@@ -32,7 +32,7 @@ func (c *Controller) AfterRoutes(policies ...forj.Middleware) []forj.Route { ret
 func (c *Controller) Show(ctx forj.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/policy/service.go": `package policy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) Group(next web.Handler) web.Handler { return next }
 func (s *Service) Officer(next web.Handler) web.Handler { return next }
@@ -44,7 +44,7 @@ func (s *Service) New(next web.Handler) web.Handler { return next }
 		"app/routes.go": `package app
 import (
 	"slices"
-	forj "github.com/goforj/web"
+	forj "goforj.dev/web"
 	"example.com/middlewareflow/internal/policy"
 	"example.com/middlewareflow/internal/report"
 )
@@ -95,13 +95,13 @@ func TestRunKeepsUnknownOrDecoyProviderMiddlewareExpansionsDynamic(t *testing.T)
 	writeFixtureFiles(t, root, map[string]string{
 		"go.mod": "module example.com/middlewareunknown\n\ngo 1.24\n",
 		"internal/decoy/middleware.go": `package decoy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Middleware = web.Middleware
 `,
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/middlewareunknown/internal/decoy"
 )
 type Controller struct{}
@@ -110,7 +110,7 @@ func (c *Controller) DecoyRoutes(guards ...decoy.Middleware) []web.Route { retur
 func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/policy/service.go": `package policy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) Group(next web.Handler) web.Handler { return next }
 func (s *Service) Policy(next web.Handler) web.Handler { return next }
@@ -118,7 +118,7 @@ func (s *Service) Policy(next web.Handler) web.Handler { return next }
 		"app/routes.go": `package app
 import (
 	"slices"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/middlewareunknown/internal/policy"
 	"example.com/middlewareunknown/internal/report"
 )
@@ -165,7 +165,7 @@ func TestRunInvalidatesMutatedMiddlewareSequencesAndSnapshotsSwaps(t *testing.T)
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) MutatedRoutes(guards ...web.Middleware) []web.Route { return []web.Route{web.NewRoute(http.MethodPost, "/mutated", c.Show, guards...)} }
@@ -174,7 +174,7 @@ func (c *Controller) SwappedRoutes(guards ...web.Middleware) []web.Route { retur
 func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/policy/service.go": `package policy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) First(next web.Handler) web.Handler { return next }
 func (s *Service) Second(next web.Handler) web.Handler { return next }
@@ -182,7 +182,7 @@ func (s *Service) Second(next web.Handler) web.Handler { return next }
 		"app/routes.go": `package app
 import (
 	"slices"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/middlewaremutation/internal/policy"
 	"example.com/middlewaremutation/internal/report"
 )
@@ -235,7 +235,7 @@ func TestRunDoesNotBindChangedProviderMiddlewareFormals(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func observe(guards []web.Middleware) {}
@@ -255,14 +255,14 @@ func (c *Controller) Local(next web.Handler) web.Handler { return next }
 func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/policy/service.go": `package policy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) RequireAuth(next web.Handler) web.Handler { return next }
 `,
 		"app/routes.go": `package app
 import (
 	"slices"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/providerformalmovement/internal/policy"
 	"example.com/providerformalmovement/internal/report"
 )
@@ -303,7 +303,7 @@ func TestRunAppliesConservativeMiddlewareFlowToHistoricalRegistries(t *testing.T
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) MutatedRoutes(guards ...web.Middleware) []web.Route { return []web.Route{web.NewRoute(http.MethodPost, "/mutated", c.Show, guards...)} }
@@ -311,14 +311,14 @@ func (c *Controller) SwappedRoutes(guards ...web.Middleware) []web.Route { retur
 func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/policy/service.go": `package policy
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) First(next web.Handler) web.Handler { return next }
 func (s *Service) Second(next web.Handler) web.Handler { return next }
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/historicalmiddlewareflow/internal/policy"
 	"example.com/historicalmiddlewareflow/internal/report"
 )

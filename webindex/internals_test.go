@@ -19,7 +19,7 @@ func TestRunMergesGroupAndRouteMiddlewares(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -29,7 +29,7 @@ func (c *Controller) Routes() []any {
 }
 func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/router/routes_registry.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideAppRoutes(helloController *hello.Controller) *AppRoutes {
 	var app []any
 	app = append(app, helloController.Routes()...)
@@ -66,13 +66,13 @@ func TestRunUsesDefaultMiddlewaresForSingleGroup(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodGet, "/m", c.Index)} }
 func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/router/routes_registry.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideRoutes(r *AppRoutes) []any {
 	groups := []any{}
 	groups = append(groups, web.NewRouteGroup("/api", r.app, middleware.RequireAuth()))
@@ -589,7 +589,7 @@ func TestRunReturnsErrorWhenOutputPathIsDirectory(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodGet, "/x", c.X)} }

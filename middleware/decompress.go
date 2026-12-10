@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 const (

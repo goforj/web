@@ -1,7 +1,7 @@
 package echoweb
 
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"github.com/gorilla/websocket"
 )
 

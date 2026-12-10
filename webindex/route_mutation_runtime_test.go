@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/goforj/web/webindex"
-	"github.com/goforj/web/webindex/testfixture/routemutation/app"
-	"github.com/goforj/web/webindex/testfixture/routemutation/controllers"
+	"goforj.dev/web/webindex"
+	"goforj.dev/web/webindex/testfixture/routemutation/app"
+	"goforj.dev/web/webindex/testfixture/routemutation/controllers"
 )
 
 // TestRunFailsClosedWhenReturnedRoutesAreMutated proves runtime replacement cannot retain the discarded route's path, middleware, or security provenance.

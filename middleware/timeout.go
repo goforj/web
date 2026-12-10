@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // TimeoutConfig configures response timeouts.

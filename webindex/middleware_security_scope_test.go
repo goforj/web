@@ -17,14 +17,14 @@ func TestRunScopesMiddlewareSecurityToItsSourceDeclaration(t *testing.T) {
 	writeFixtureFiles(t, root, map[string]string{
 		"go.mod": "module example.com/scopedsecurity\n\ngo 1.25\n",
 		"internal/auth/service.go": `package auth
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) RequireAuth(next web.Handler) web.Handler { return next }
 `,
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 type Service struct{}
@@ -41,7 +41,7 @@ func (c *Controller) Protected(ctx web.Context) error { return ctx.NoContent(htt
 		"app/routes.go": `package app
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/scopedsecurity/internal/auth"
 	"example.com/scopedsecurity/internal/report"
 )
@@ -109,14 +109,14 @@ func TestRunScopesHistoricalMiddlewareSecurity(t *testing.T) {
 	writeFixtureFiles(t, root, map[string]string{
 		"go.mod": "module example.com/historicalsecurity\n\ngo 1.25\n",
 		"internal/auth/service.go": `package auth
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) RequireAuth(next web.Handler) web.Handler { return next }
 `,
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route { return []web.Route{web.NewRoute(http.MethodGet, "/report", c.Show)} }
@@ -124,7 +124,7 @@ func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.Sta
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/historicalsecurity/internal/auth"
 	"example.com/historicalsecurity/internal/report"
 )

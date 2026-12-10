@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/goforj/web"><img src="https://pkg.go.dev/badge/github.com/goforj/web.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/goforj.dev/web"><img src="https://pkg.go.dev/badge/goforj.dev/web.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/goforj/web/actions/workflows/ci.yml"><img src="https://github.com/goforj/web/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.26%2B-blue?logo=go" alt="Go 1.26 or newer"></a>
@@ -37,7 +37,7 @@ Write handlers with a small, consistent API. Use Echo directly when you need mor
 Requires Go 1.26 or newer.
 
 ```sh
-go get github.com/goforj/web
+go get goforj.dev/web
 ```
 
 ## Quick start
@@ -50,9 +50,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
+	"goforj.dev/web/middleware"
 )
 
 // main serves the application over HTTP.
@@ -107,12 +107,12 @@ The quick start owns the `http.Server` directly to keep the first example small.
 
 | Package | Purpose |
 | --- | --- |
-| [`web`](https://pkg.go.dev/github.com/goforj/web) | Handler, context, router, route declaration, WebSocket, and route-reporting contracts. |
-| [`adapter/echoweb`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb) | Echo adapter, native escape hatches, and server lifecycle. |
-| [`middleware`](https://pkg.go.dev/github.com/goforj/web/middleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
-| [`webprometheus`](https://pkg.go.dev/github.com/goforj/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
-| [`webindex`](https://pkg.go.dev/github.com/goforj/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
-| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Isolated handler tests and OpenAPI response checks. |
+| [`web`](https://pkg.go.dev/goforj.dev/web) | Handler, context, router, route declaration, WebSocket, and route-reporting contracts. |
+| [`adapter/echoweb`](https://pkg.go.dev/goforj.dev/web/adapter/echoweb) | Echo adapter, native escape hatches, and server lifecycle. |
+| [`middleware`](https://pkg.go.dev/goforj.dev/web/middleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
+| [`webprometheus`](https://pkg.go.dev/goforj.dev/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
+| [`webindex`](https://pkg.go.dev/goforj.dev/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
+| [`webtest`](https://pkg.go.dev/goforj.dev/web/webtest) | Isolated handler tests and OpenAPI response checks. |
 
 ## Common workflows
 
@@ -296,7 +296,7 @@ router.GETWS("/ws", func(c web.Context, conn web.WebSocketConn) error {
 
 ## Echo escape hatches
 
-Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
+Use [`echoweb.Wrap`](https://pkg.go.dev/goforj.dev/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
 
 If an application only needs Echo and benefits from its full native API everywhere, using Echo directly is reasonable. `web` earns its place when the smaller handler contract, route declarations, shared middleware surface, testing helpers, metrics, or source-aware indexing are useful application boundaries.
 
@@ -342,7 +342,7 @@ Whiskers in every panel show the observed sample minimum and maximum. The first 
 
 Bars are scaled independently within each panel, and small differences should not be treated as rankings. These are microbenchmarks and loopback ceilings, not production capacity forecasts.
 
-Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `b401add5c9ff`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:0507d97cb7c795d08b5f04f3979e8ae1dc4174a3219d35835ecaff14a016d1c7`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.3.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
+Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `82a66f8f6aa6`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:a9879c6858743f2ae298e0fe9b93885b98feb9831a98a183bf690cd4b213a14d`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.3.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
 
 Fiber is omitted because its `fasthttp` engine is not directly comparable in this shared `net/http` suite. See the [benchmark methodology](docs/bench/README.md) and [recorded sample rows](docs/bench/benchmarks_rows.json).
 

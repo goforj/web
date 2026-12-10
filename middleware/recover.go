@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"runtime"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // RecoverConfig configures recover middleware.

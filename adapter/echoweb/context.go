@@ -6,8 +6,8 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/goforj/web"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 const contextAdapterStateKey = "\x00goforj.web/echoweb.context-state"

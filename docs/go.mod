@@ -1,17 +1,17 @@
-module github.com/goforj/web/docs
+module goforj.dev/web/docs
 
 go 1.27
 
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-chi/chi/v5 v5.5.0
-	github.com/goforj/web v0.0.0
 	github.com/goravel/framework v1.18.1-0.20261201083003-79597ac7b892
 	github.com/goravel/gin v1.18.1-0.20261202094349-bc77abfe49b9
 	github.com/gorilla/mux v1.8.1
 	github.com/julienschmidt/httprouter v1.3.0
 	github.com/labstack/echo/v5 v5.4.7
 	go.laravel.com v0.3.0
+	goforj.dev/web v0.0.0
 )
 
 require (
@@ -148,4 +148,4 @@ require (
 	gorm.io/gorm v1.31.2 // indirect
 )
 
-replace github.com/goforj/web => ./..
+replace goforj.dev/web => ./..

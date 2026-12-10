@@ -147,7 +147,7 @@ func TestRunRejectsDuplicateMethodPaths(t *testing.T) {
 		"internal/things/controller.go": `package things
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -190,7 +190,7 @@ func TestRunDiagnosesResponseLessHandlers(t *testing.T) {
 		"internal/tasks/controller.go": `package tasks
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -238,7 +238,7 @@ func TestRunExcludesNestedClosureContracts(t *testing.T) {
 		"internal/tasks/controller.go": `package tasks
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type ghostPayload struct { Secret string ` + "`json:\"secret\"`" + ` }
 type Controller struct{}

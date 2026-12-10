@@ -13,7 +13,7 @@ func TestTypedSchemaRegistryProjectsLiteralValuesAndNilCapableContainers(t *test
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/literals\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/literals\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"contracts/contracts.go": `package contracts
 type Tagged struct {
 	Display string ` + "`json:\"display_name\"`" + `
@@ -45,7 +45,7 @@ type Container struct {
 `,
 		"handler.go": `package handler
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/literals/contracts"
 )
 func Handle(ctx web.Context) error {
@@ -144,7 +144,7 @@ func TestTypedSchemaRegistryAllocatesGloballyUniqueComponentNames(t *testing.T) 
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod":        "module example.com/names\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod":        "module example.com/names\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"lower/user.go": "package models\ntype User struct { Lower string `json:\"lower\"` }\n",
 		"upper/user.go": "package Models\ntype User struct { Upper string `json:\"upper\"` }\n",
 		"contracts/contracts.go": `package contracts
@@ -174,7 +174,7 @@ type Payload struct {
 `,
 		"handler.go": `package handler
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/names/contracts"
 )
 func Handle(ctx web.Context) error { return ctx.JSON(200, contracts.Payload{}) }
@@ -236,13 +236,13 @@ func TestRunNamesComponentsFromReachableContractsOnly(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod":        "module example.com/reachable\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod":        "module example.com/reachable\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"alpha/user.go": "package models\ntype User struct { Active string `json:\"active\"` }\n",
 		"beta/user.go":  "package models\ntype User struct { Inactive string `json:\"inactive\"` }\n",
 		"handler.go": `package handler
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	alpha "example.com/reachable/alpha"
 	beta "example.com/reachable/beta"
 )

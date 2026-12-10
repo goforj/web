@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/prometheus/common/expfmt"

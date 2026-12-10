@@ -18,7 +18,7 @@ func TestRunOpenAPIIncludesParameters(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodPost, "/monitoring/monitors/:id/check-now", c.CheckNow)} }
@@ -55,7 +55,7 @@ func TestRunOpenAPIIncludesJSONResponseSchema(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodPost, "/monitors/:id/check-now", c.CheckNow)} }
@@ -106,7 +106,7 @@ func TestRunOpenAPIIncludesRequestBodyFromBind(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type monitorInput struct { Name string }
 type Controller struct{}
@@ -132,7 +132,7 @@ func TestRunOpenAPIRequestBodyIgnoresPostBindReassignmentFunction(t *testing.T) 
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type monitorInput struct { Name string; Type string }
 func normalizeMonitorInput(in monitorInput) monitorInput { return in }
@@ -160,7 +160,7 @@ func TestRunOpenAPIRequestBodyUsesJSONTagsAndRequired(t *testing.T) {
 		"internal/hello/controller.go": "package hello\n" +
 			"import (\n" +
 			"\t\"net/http\"\n" +
-			"\t\"github.com/goforj/web\"\n" +
+			"\t\"goforj.dev/web\"\n" +
 			")\n" +
 			"type createInput struct {\n" +
 			"\tName string `json:\"name\" validate:\"required\"`\n" +
@@ -213,7 +213,7 @@ func TestRunOpenAPINativeNonJSONResponseContentTypes(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{
@@ -241,7 +241,7 @@ func TestRunOpenAPIGoldenSnapshot(t *testing.T) {
 		"internal/hello/controller.go": "package hello\n" +
 			"import (\n" +
 			"\t\"net/http\"\n" +
-			"\t\"github.com/goforj/web\"\n" +
+			"\t\"goforj.dev/web\"\n" +
 			")\n" +
 			"type createInput struct {\n" +
 			"\tName string `json:\"name\"`\n" +
@@ -282,7 +282,7 @@ func TestRunOpenAPIUsesAppNameAsTitle(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodGet, "/health", c.Health)} }
@@ -304,7 +304,7 @@ func TestRunOpenAPIUsesComponentRefs(t *testing.T) {
 		"internal/hello/controller.go": "package hello\n" +
 			"import (\n" +
 			"\t\"net/http\"\n" +
-			"\t\"github.com/goforj/web\"\n" +
+			"\t\"goforj.dev/web\"\n" +
 			")\n" +
 			"type createInput struct {\n" +
 			"\tName string `json:\"name\"`\n" +
@@ -341,7 +341,7 @@ func TestRunOpenAPIMergesResponseSchemasWithAnyOf(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodGet, "/items/:id", c.Get)} }
@@ -379,7 +379,7 @@ func TestRunOpenAPICrossPackageAliasBindSchema(t *testing.T) {
 import (
 	"net/http"
 	mdt "example.com/test/internal/dto"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodPost, "/users", c.Create)} }
@@ -419,7 +419,7 @@ func TestRunOpenAPIStructuralValidation(t *testing.T) {
 		"internal/users/controller.go": "package users\n" +
 			"import (\n" +
 			"\t\"net/http\"\n" +
-			"\t\"github.com/goforj/web\"\n" +
+			"\t\"goforj.dev/web\"\n" +
 			")\n" +
 			"type createUser struct { Name string `json:\"name\"` }\n" +
 			"type Controller struct{}\n" +
@@ -446,7 +446,7 @@ func TestRunOpenAPIMultiControllerGoldenSnapshot(t *testing.T) {
 		"internal/users/controller.go": "package users\n" +
 			"import (\n" +
 			"\t\"net/http\"\n" +
-			"\t\"github.com/goforj/web\"\n" +
+			"\t\"goforj.dev/web\"\n" +
 			")\n" +
 			"type createUser struct { Name string `json:\"name\"`; Email *string `json:\"email,omitempty\"` }\n" +
 			"type Controller struct{}\n" +
@@ -459,7 +459,7 @@ func TestRunOpenAPIMultiControllerGoldenSnapshot(t *testing.T) {
 		"internal/files/controller.go": `package files
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any { return []any{web.NewRoute(http.MethodGet, "/files/:id/download", c.Download)} }
@@ -494,7 +494,7 @@ func TestRunOpenAPIDeterministicAcrossRuns(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type in struct { Name string ` + "`json:\"name\"`" + ` }
 type Controller struct{}

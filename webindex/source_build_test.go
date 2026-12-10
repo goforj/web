@@ -155,10 +155,10 @@ func TestRunBuildTagsAlignSyntaxAndTypedPackages(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/taggedindex\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/taggedindex\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/taggedindex/internal/report"
 )
 func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
@@ -170,7 +170,7 @@ func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
 package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 type ExplicitResponse struct { Mode string ` + "`json:\"mode\"`" + ` }
@@ -182,7 +182,7 @@ func show(ctx web.Context) error { return ctx.JSON(http.StatusOK, ExplicitRespon
 package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 type AmbientResponse struct { Mode string ` + "`json:\"mode\"`" + ` }

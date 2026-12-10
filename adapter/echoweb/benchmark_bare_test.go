@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
 )
 
 func BenchmarkEchoBareHandler(b *testing.B) {

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // CSRFErrorHandler handles CSRF failures.

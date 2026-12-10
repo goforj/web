@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
 )
 
 // BenchmarkAppMounts isolates App composition, router startup, and dispatch over the same endpoints.

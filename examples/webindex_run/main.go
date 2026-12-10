@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/web/webindex"
+	"goforj.dev/web/webindex"
 )
 
 func main() {

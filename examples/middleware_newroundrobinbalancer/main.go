@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/web/middleware"
+	"goforj.dev/web/middleware"
 	"net/url"
 )
 

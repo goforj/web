@@ -55,7 +55,7 @@ func (c *Controller) health(ctx web.Context) error { return ctx.Text(http.Status
 func TestSourceIdentityRejectsLexicallyShadowedImports(t *testing.T) {
 	file, err := parser.ParseFile(token.NewFileSet(), "routes.go", `package routes
 import (
-	web "github.com/goforj/web"
+	web "goforj.dev/web"
 	http "net/http"
 	slices "slices"
 	decoy "example.com/decoy/web"
@@ -127,7 +127,7 @@ func TestRunRecognizesAliasedWebContextImport(t *testing.T) {
 		"internal/report/routes.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -137,7 +137,7 @@ func (c *Controller) Routes() []web.Route {
 		"internal/report/handler.go": `package report
 import (
 	"net/http"
-	forj "github.com/goforj/web"
+	forj "goforj.dev/web"
 )
 func (c *Controller) Show(ctx forj.Context) error {
 	_ = ctx.Query("format")
@@ -167,7 +167,7 @@ func TestRunRejectsDecoyContextQualifier(t *testing.T) {
 		"internal/report/routes.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -264,7 +264,7 @@ func TestRunPreservesMiddlewareCallsMultiplicityAndExpansionEvidence(t *testing.
 		"controller.go": `package middlewareevidence
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {

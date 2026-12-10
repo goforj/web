@@ -4,7 +4,7 @@ package controllers
 import (
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // Controller provides the runtime route mutation used by index soundness tests.

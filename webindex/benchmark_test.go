@@ -86,7 +86,7 @@ func writeSyntheticRepo(root string, controllerCount, routesPerController int) e
 			return err
 		}
 		src := "package " + pkg + "\n\n" +
-			"import (\n\t\"net/http\"\n\t\"github.com/goforj/web\"\n)\n\n" +
+			"import (\n\t\"net/http\"\n\t\"goforj.dev/web\"\n)\n\n" +
 			"type payload struct { Name string `json:\"name\"`; Enabled bool `json:\"enabled,omitempty\"` }\n" +
 			"// Controller owns the synthetic routes for this benchmark package.\n" +
 			"type Controller struct{}\n\n" +

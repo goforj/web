@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/middleware"
 	"github.com/gorilla/websocket"
 	echo "github.com/labstack/echo/v5"
 	echomiddleware "github.com/labstack/echo/v5/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/middleware"
 )
 
 type benchmarkContextKey struct{}

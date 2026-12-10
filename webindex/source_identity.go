@@ -8,7 +8,7 @@ import (
 )
 
 // webFrameworkImportPath anchors constructor and context recognition to the real framework package instead of source aliases.
-const webFrameworkImportPath = "github.com/goforj/web"
+const webFrameworkImportPath = "goforj.dev/web"
 
 // standardHTTPMethods maps standard-library selector names to canonical wire values without evaluating arbitrary expressions.
 var standardHTTPMethods = map[string]string{
@@ -62,7 +62,7 @@ func frameworkConstructorName(call *ast.CallExpr, imports map[string]string) (st
 		return "", false
 	}
 	importPath, name, ok := importedSelector(call.Fun, imports)
-	if !ok || importPath != webFrameworkImportPath {
+	if !ok || canonicalForjImport(importPath) != webFrameworkImportPath {
 		return "", false
 	}
 	switch name {

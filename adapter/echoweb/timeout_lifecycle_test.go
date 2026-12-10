@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/middleware"
 	echo "github.com/labstack/echo/v5"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
+	"goforj.dev/web/middleware"
 )
 
 // timeoutContextKey identifies values that must survive timeout context derivation.

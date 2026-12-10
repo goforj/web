@@ -128,7 +128,7 @@ func analyzeHandlerWithTypes(fn *ast.FuncDecl, schemaContext handlerSchemaContex
 			return true
 		}
 
-		if len(call.Args) == 2 && packageCall(call, schemaContext.Imports, "github.com/goforj/web", "BindValid") {
+		if len(call.Args) == 2 && packageCall(call, schemaContext.Imports, "goforj.dev/web", "BindValid") {
 			if api, ok := contextAPIForReceiver(call.Args[0], contextReceivers); ok && api == contextAPIWeb {
 				body := schemaContext.Inputs.inputBody(call.Args[1])
 				key := body.Source + "|" + schemaFingerprint(body.Schema)
@@ -299,8 +299,8 @@ func contextAPIFromType(expr ast.Expr, imports map[string]string, ingressHTTPPac
 	if selector.Sel.Name != "Context" {
 		return "", false
 	}
-	switch importPath {
-	case "github.com/goforj/web":
+	switch canonicalForjImport(importPath) {
+	case webFrameworkImportPath:
 		return contextAPIWeb, true
 	case "github.com/labstack/echo/v4", "github.com/labstack/echo/v5":
 		return contextAPIEcho, true

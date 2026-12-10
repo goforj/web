@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // ContextTimeoutConfig configures request context timeouts.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 func TestNewServerRegistersMountsAndRoutes(t *testing.T) {
