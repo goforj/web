@@ -11,190 +11,190 @@
 <text x="74" y="188" fill="#FFFFFF" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="20" font-weight="700">HTTP/1.1 loopback</text>
 <text x="74" y="210" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="12">Single-core end-to-end requests/sec · reused keep-alive connection</text>
 <text x="74" y="245" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">GoForj Web</text>
-<rect x="185" y="234" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="234" width="49" height="9" rx="4.5" fill="#FF5E3A"/>
-<line data-sample-range="live_plain_text/goforj_web" x1="194" y1="238" x2="247" y2="238" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="194" y1="234" x2="194" y2="242" stroke="#FFC24D" stroke-width="1.5"/><line x1="247" y1="234" x2="247" y2="242" stroke="#FFC24D" stroke-width="1.5"/>
-<text x="688" y="243" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">6.0k req/s</text>
+<rect x="185" y="234" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="234" width="92" height="9" rx="4.5" fill="#FF5E3A"/>
+<line data-sample-range="live_plain_text/goforj_web" x1="206" y1="238" x2="455" y2="238" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="206" y1="234" x2="206" y2="242" stroke="#FFC24D" stroke-width="1.5"/><line x1="455" y1="234" x2="455" y2="242" stroke="#FFC24D" stroke-width="1.5"/>
+<text x="688" y="243" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">13.8k req/s</text>
 <text x="74" y="288" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">net/http</text>
-<rect x="185" y="277" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="277" width="22" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/net_http" x1="193" y1="281" x2="252" y2="281" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="193" y1="277" x2="193" y2="285" stroke="#A9A1B3" stroke-width="1.5"/><line x1="252" y1="277" x2="252" y2="285" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="286" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">2.7k req/s</text>
+<rect x="185" y="277" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="277" width="168" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/net_http" x1="203" y1="281" x2="441" y2="281" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="203" y1="277" x2="203" y2="285" stroke="#A9A1B3" stroke-width="1.5"/><line x1="441" y1="277" x2="441" y2="285" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="286" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">25.3k req/s</text>
 <text x="74" y="331" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Echo</text>
-<rect x="185" y="320" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="320" width="18" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/echo" x1="192" y1="324" x2="273" y2="324" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="192" y1="320" x2="192" y2="328" stroke="#A9A1B3" stroke-width="1.5"/><line x1="273" y1="320" x2="273" y2="328" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="329" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">2.2k req/s</text>
+<rect x="185" y="320" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="320" width="176" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/echo" x1="238" y1="324" x2="449" y2="324" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="238" y1="320" x2="238" y2="328" stroke="#A9A1B3" stroke-width="1.5"/><line x1="449" y1="320" x2="449" y2="328" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="329" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">26.5k req/s</text>
 <text x="74" y="374" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gin</text>
-<rect x="185" y="363" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="363" width="18" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/gin" x1="189" y1="367" x2="370" y2="367" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="189" y1="363" x2="189" y2="371" stroke="#A9A1B3" stroke-width="1.5"/><line x1="370" y1="363" x2="370" y2="371" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="372" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">2.2k req/s</text>
+<rect x="185" y="363" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="363" width="225" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/gin" x1="244" y1="367" x2="443" y2="367" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="244" y1="363" x2="244" y2="371" stroke="#A9A1B3" stroke-width="1.5"/><line x1="443" y1="363" x2="443" y2="371" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="372" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">33.8k req/s</text>
 <text x="74" y="417" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Chi</text>
-<rect x="185" y="406" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="406" width="24" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/chi" x1="189" y1="410" x2="455" y2="410" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="189" y1="406" x2="189" y2="414" stroke="#A9A1B3" stroke-width="1.5"/><line x1="455" y1="406" x2="455" y2="414" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="415" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.0k req/s</text>
+<rect x="185" y="406" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="406" width="191" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/chi" x1="201" y1="410" x2="444" y2="410" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="201" y1="406" x2="201" y2="414" stroke="#A9A1B3" stroke-width="1.5"/><line x1="444" y1="406" x2="444" y2="414" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="415" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">28.7k req/s</text>
 <text x="74" y="460" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gorilla Mux</text>
-<rect x="185" y="449" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="449" width="33" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/gorilla_mux" x1="192" y1="453" x2="446" y2="453" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="192" y1="449" x2="192" y2="457" stroke="#A9A1B3" stroke-width="1.5"/><line x1="446" y1="449" x2="446" y2="457" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="458" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">4.2k req/s</text>
+<rect x="185" y="449" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="449" width="221" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/gorilla_mux" x1="266" y1="453" x2="451" y2="453" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="266" y1="449" x2="266" y2="457" stroke="#A9A1B3" stroke-width="1.5"/><line x1="451" y1="449" x2="451" y2="457" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="458" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">33.2k req/s</text>
 <text x="74" y="503" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">httprouter</text>
-<rect x="185" y="492" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="492" width="41" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/httprouter" x1="193" y1="496" x2="444" y2="496" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="193" y1="492" x2="193" y2="500" stroke="#A9A1B3" stroke-width="1.5"/><line x1="444" y1="492" x2="444" y2="500" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="501" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">5.0k req/s</text>
+<rect x="185" y="492" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="492" width="239" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/httprouter" x1="250" y1="496" x2="450" y2="496" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="250" y1="492" x2="250" y2="500" stroke="#A9A1B3" stroke-width="1.5"/><line x1="450" y1="492" x2="450" y2="500" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="501" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">36.0k req/s</text>
 <text x="74" y="546" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Laravel Go</text>
-<rect x="185" y="535" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="535" width="25" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/laravel_go" x1="190" y1="539" x2="433" y2="539" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="190" y1="535" x2="190" y2="543" stroke="#A9A1B3" stroke-width="1.5"/><line x1="433" y1="535" x2="433" y2="543" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="544" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.0k req/s</text>
+<rect x="185" y="535" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="535" width="186" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/laravel_go" x1="199" y1="539" x2="388" y2="539" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="199" y1="535" x2="199" y2="543" stroke="#A9A1B3" stroke-width="1.5"/><line x1="388" y1="535" x2="388" y2="543" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="544" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">28.0k req/s</text>
 <text x="74" y="589" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Goravel (Gin)</text>
-<rect x="185" y="578" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="578" width="24" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="live_plain_text/goravel" x1="194" y1="582" x2="358" y2="582" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="194" y1="578" x2="194" y2="586" stroke="#A9A1B3" stroke-width="1.5"/><line x1="358" y1="578" x2="358" y2="586" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="587" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.0k req/s</text>
+<rect x="185" y="578" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="578" width="101" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="live_plain_text/goravel" x1="228" y1="582" x2="355" y2="582" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="228" y1="578" x2="228" y2="586" stroke="#A9A1B3" stroke-width="1.5"/><line x1="355" y1="578" x2="355" y2="586" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="587" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">15.1k req/s</text>
 <rect x="730" y="154" width="658" height="488" rx="8" fill="#1D1923" stroke="#3D3349"/>
 <text x="752" y="188" fill="#FFFFFF" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="20" font-weight="700">Plaintext route</text>
 <text x="752" y="210" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="12">In-process ServeHTTP operations/sec</text>
 <text x="752" y="245" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">GoForj Web</text>
-<rect x="863" y="234" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="234" width="39" height="9" rx="4.5" fill="#FF5E3A"/>
-<line data-sample-range="static_text/goforj_web" x1="873" y1="238" x2="1033" y2="238" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="873" y1="234" x2="873" y2="242" stroke="#FFC24D" stroke-width="1.5"/><line x1="1033" y1="234" x2="1033" y2="242" stroke="#FFC24D" stroke-width="1.5"/>
-<text x="1366" y="243" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.98M ops/s</text>
-<text x="863" y="256" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">505.10 ns/op · 16 B/op · 1 allocs/op</text>
+<rect x="863" y="234" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="234" width="178" height="9" rx="4.5" fill="#FF5E3A"/>
+<line data-sample-range="static_text/goforj_web" x1="1037" y1="238" x2="1042" y2="238" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="1037" y1="234" x2="1037" y2="242" stroke="#FFC24D" stroke-width="1.5"/><line x1="1042" y1="234" x2="1042" y2="242" stroke="#FFC24D" stroke-width="1.5"/>
+<text x="1366" y="243" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">10.49M ops/s</text>
+<text x="863" y="256" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">95.32 ns/op · 16 B/op · 1 allocs/op</text>
 <text x="752" y="288" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">net/http</text>
-<rect x="863" y="277" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="277" width="17" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/net_http" x1="872" y1="281" x2="921" y2="281" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="872" y1="277" x2="872" y2="285" stroke="#A9A1B3" stroke-width="1.5"/><line x1="921" y1="277" x2="921" y2="285" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="286" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">847.6k ops/s</text>
-<text x="863" y="299" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1180 ns/op · 16 B/op · 1 allocs/op</text>
+<rect x="863" y="277" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="277" width="137" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/net_http" x1="993" y1="281" x2="1005" y2="281" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="993" y1="277" x2="993" y2="285" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1005" y1="277" x2="1005" y2="285" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="286" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">8.06M ops/s</text>
+<text x="863" y="299" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">124.10 ns/op · 16 B/op · 1 allocs/op</text>
 <text x="752" y="331" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Echo</text>
-<rect x="863" y="320" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="320" width="29" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/echo" x1="872" y1="324" x2="963" y2="324" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="872" y1="320" x2="872" y2="328" stroke="#A9A1B3" stroke-width="1.5"/><line x1="963" y1="320" x2="963" y2="328" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="329" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.44M ops/s</text>
-<text x="863" y="342" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">696 ns/op · 16 B/op · 1 allocs/op</text>
+<rect x="863" y="320" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="320" width="114" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/echo" x1="947" y1="324" x2="983" y2="324" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="947" y1="320" x2="947" y2="328" stroke="#A9A1B3" stroke-width="1.5"/><line x1="983" y1="320" x2="983" y2="328" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="329" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">6.72M ops/s</text>
+<text x="863" y="342" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">148.80 ns/op · 16 B/op · 1 allocs/op</text>
 <text x="752" y="374" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gin</text>
-<rect x="863" y="363" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="363" width="22" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/gin" x1="872" y1="367" x2="999" y2="367" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="872" y1="363" x2="872" y2="371" stroke="#A9A1B3" stroke-width="1.5"/><line x1="999" y1="363" x2="999" y2="371" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="372" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.10M ops/s</text>
-<text x="863" y="385" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">909.90 ns/op · 48 B/op · 1 allocs/op</text>
+<rect x="863" y="363" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="363" width="106" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/gin" x1="899" y1="367" x2="986" y2="367" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="899" y1="363" x2="899" y2="371" stroke="#A9A1B3" stroke-width="1.5"/><line x1="986" y1="363" x2="986" y2="371" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="372" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">6.25M ops/s</text>
+<text x="863" y="385" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">160 ns/op · 48 B/op · 1 allocs/op</text>
 <text x="752" y="417" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Chi</text>
-<rect x="863" y="406" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="406" width="8" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/chi" x1="866" y1="410" x2="939" y2="410" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="866" y1="406" x2="866" y2="414" stroke="#A9A1B3" stroke-width="1.5"/><line x1="939" y1="406" x2="939" y2="414" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="415" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">425.6k ops/s</text>
-<text x="863" y="428" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2349 ns/op · 384 B/op · 3 allocs/op</text>
+<rect x="863" y="406" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="406" width="61" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/chi" x1="874" y1="410" x2="930" y2="410" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="874" y1="406" x2="874" y2="414" stroke="#A9A1B3" stroke-width="1.5"/><line x1="930" y1="406" x2="930" y2="414" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="415" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.61M ops/s</text>
+<text x="863" y="428" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">277.40 ns/op · 384 B/op · 3 allocs/op</text>
 <text x="752" y="460" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gorilla Mux</text>
-<rect x="863" y="449" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="449" width="7" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/gorilla_mux" x1="865" y1="453" x2="906" y2="453" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="865" y1="449" x2="865" y2="457" stroke="#A9A1B3" stroke-width="1.5"/><line x1="906" y1="449" x2="906" y2="457" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="458" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">359.0k ops/s</text>
-<text x="863" y="471" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2786 ns/op · 864 B/op · 8 allocs/op</text>
+<rect x="863" y="449" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="449" width="34" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/gorilla_mux" x1="867" y1="453" x2="900" y2="453" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="867" y1="449" x2="867" y2="457" stroke="#A9A1B3" stroke-width="1.5"/><line x1="900" y1="449" x2="900" y2="457" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="458" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.99M ops/s</text>
+<text x="863" y="471" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">503.10 ns/op · 864 B/op · 8 allocs/op</text>
 <text x="752" y="503" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">httprouter</text>
-<rect x="863" y="492" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="492" width="80" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/httprouter" x1="881" y1="496" x2="1133" y2="496" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="881" y1="492" x2="881" y2="500" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1133" y1="492" x2="1133" y2="500" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="501" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">4.01M ops/s</text>
-<text x="863" y="514" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">249.20 ns/op · 16 B/op · 1 allocs/op</text>
+<rect x="863" y="492" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="492" width="251" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/httprouter" x1="987" y1="496" x2="1133" y2="496" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="987" y1="492" x2="987" y2="500" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1133" y1="492" x2="1133" y2="500" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="501" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">14.80M ops/s</text>
+<text x="863" y="514" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">67.55 ns/op · 16 B/op · 1 allocs/op</text>
 <text x="752" y="546" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Laravel Go</text>
-<rect x="863" y="535" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="535" width="2" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/laravel_go" x1="863" y1="539" x2="869" y2="539" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="863" y1="535" x2="863" y2="543" stroke="#A9A1B3" stroke-width="1.5"/><line x1="869" y1="535" x2="869" y2="543" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="544" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">96.3k ops/s</text>
-<text x="863" y="557" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">10385 ns/op · 3752 B/op · 31 allocs/op</text>
+<rect x="863" y="535" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="535" width="5" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="static_text/laravel_go" x1="867" y1="539" x2="869" y2="539" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="867" y1="535" x2="867" y2="543" stroke="#A9A1B3" stroke-width="1.5"/><line x1="869" y1="535" x2="869" y2="543" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="544" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">274.6k ops/s</text>
+<text x="863" y="557" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">3642 ns/op · 3752 B/op · 31 allocs/op</text>
 <text x="752" y="589" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Goravel (Gin)</text>
 <rect x="863" y="578" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="578" width="2" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="static_text/goravel" x1="863" y1="582" x2="865" y2="582" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="863" y1="578" x2="863" y2="586" stroke="#A9A1B3" stroke-width="1.5"/><line x1="865" y1="578" x2="865" y2="586" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="587" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">9.9k ops/s</text>
-<text x="863" y="600" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">100625 ns/op · 5105 B/op · 127 allocs/op</text>
+<line data-sample-range="static_text/goravel" x1="864" y1="582" x2="865" y2="582" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="864" y1="578" x2="864" y2="586" stroke="#A9A1B3" stroke-width="1.5"/><line x1="865" y1="578" x2="865" y2="586" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="587" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">102.9k ops/s</text>
+<text x="863" y="600" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">9715 ns/op · 5105 B/op · 127 allocs/op</text>
 <rect x="52" y="670" width="658" height="488" rx="8" fill="#1D1923" stroke="#3D3349"/>
 <text x="74" y="704" fill="#FFFFFF" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="20" font-weight="700">Path parameter + JSON</text>
 <text x="74" y="726" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="12">In-process ServeHTTP operations/sec</text>
 <text x="74" y="761" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">GoForj Web</text>
-<rect x="185" y="750" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="750" width="43" height="9" rx="4.5" fill="#FF5E3A"/>
-<line data-sample-range="path_param_json/goforj_web" x1="208" y1="754" x2="314" y2="754" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="208" y1="750" x2="208" y2="758" stroke="#FFC24D" stroke-width="1.5"/><line x1="314" y1="750" x2="314" y2="758" stroke="#FFC24D" stroke-width="1.5"/>
-<text x="688" y="759" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">630.1k ops/s</text>
-<text x="185" y="772" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1587 ns/op · 48 B/op · 3 allocs/op</text>
+<rect x="185" y="750" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="750" width="232" height="9" rx="4.5" fill="#FF5E3A"/>
+<line data-sample-range="path_param_json/goforj_web" x1="273" y1="754" x2="435" y2="754" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="273" y1="750" x2="273" y2="758" stroke="#FFC24D" stroke-width="1.5"/><line x1="435" y1="750" x2="435" y2="758" stroke="#FFC24D" stroke-width="1.5"/>
+<text x="688" y="759" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">4.07M ops/s</text>
+<text x="185" y="772" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">246 ns/op · 48 B/op · 3 allocs/op</text>
 <text x="74" y="804" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">net/http</text>
-<rect x="185" y="793" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="793" width="30" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/net_http" x1="200" y1="797" x2="278" y2="797" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="200" y1="793" x2="200" y2="801" stroke="#A9A1B3" stroke-width="1.5"/><line x1="278" y1="793" x2="278" y2="801" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="802" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">428.9k ops/s</text>
-<text x="185" y="815" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2331 ns/op · 64 B/op · 4 allocs/op</text>
+<rect x="185" y="793" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="793" width="190" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/net_http" x1="260" y1="797" x2="386" y2="797" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="260" y1="793" x2="260" y2="801" stroke="#A9A1B3" stroke-width="1.5"/><line x1="386" y1="793" x2="386" y2="801" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="802" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.34M ops/s</text>
+<text x="185" y="815" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">299.50 ns/op · 64 B/op · 4 allocs/op</text>
 <text x="74" y="847" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Echo</text>
-<rect x="185" y="836" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="836" width="26" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/echo" x1="202" y1="840" x2="241" y2="840" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="202" y1="836" x2="202" y2="844" stroke="#A9A1B3" stroke-width="1.5"/><line x1="241" y1="836" x2="241" y2="844" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="845" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">378.4k ops/s</text>
-<text x="185" y="858" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2643 ns/op · 48 B/op · 3 allocs/op</text>
+<rect x="185" y="836" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="836" width="190" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/echo" x1="218" y1="840" x2="377" y2="840" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="218" y1="836" x2="218" y2="844" stroke="#A9A1B3" stroke-width="1.5"/><line x1="377" y1="836" x2="377" y2="844" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="845" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.33M ops/s</text>
+<text x="185" y="858" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">300.10 ns/op · 48 B/op · 3 allocs/op</text>
 <text x="74" y="890" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gin</text>
-<rect x="185" y="879" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="879" width="25" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/gin" x1="204" y1="883" x2="295" y2="883" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="204" y1="879" x2="204" y2="887" stroke="#A9A1B3" stroke-width="1.5"/><line x1="295" y1="879" x2="295" y2="887" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="888" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">361.5k ops/s</text>
-<text x="185" y="901" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2766 ns/op · 64 B/op · 4 allocs/op</text>
+<rect x="185" y="879" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="879" width="187" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/gin" x1="254" y1="883" x2="390" y2="883" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="254" y1="879" x2="254" y2="887" stroke="#A9A1B3" stroke-width="1.5"/><line x1="390" y1="879" x2="390" y2="887" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="888" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.28M ops/s</text>
+<text x="185" y="901" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">305.20 ns/op · 64 B/op · 4 allocs/op</text>
 <text x="74" y="933" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Chi</text>
-<rect x="185" y="922" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="922" width="11" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/chi" x1="190" y1="926" x2="303" y2="926" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="190" y1="922" x2="190" y2="930" stroke="#A9A1B3" stroke-width="1.5"/><line x1="303" y1="922" x2="303" y2="930" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="931" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">163.2k ops/s</text>
-<text x="185" y="944" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">6128 ns/op · 752 B/op · 7 allocs/op</text>
+<rect x="185" y="922" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="922" width="91" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/chi" x1="221" y1="926" x2="290" y2="926" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="221" y1="922" x2="221" y2="930" stroke="#A9A1B3" stroke-width="1.5"/><line x1="290" y1="922" x2="290" y2="930" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="931" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.61M ops/s</text>
+<text x="185" y="944" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">622.60 ns/op · 752 B/op · 7 allocs/op</text>
 <text x="74" y="976" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gorilla Mux</text>
-<rect x="185" y="965" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="965" width="11" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/gorilla_mux" x1="189" y1="969" x2="274" y2="969" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="189" y1="965" x2="189" y2="973" stroke="#A9A1B3" stroke-width="1.5"/><line x1="274" y1="965" x2="274" y2="973" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="974" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">154.5k ops/s</text>
-<text x="185" y="987" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">6471 ns/op · 1200 B/op · 11 allocs/op</text>
+<rect x="185" y="965" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="965" width="67" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/gorilla_mux" x1="215" y1="969" x2="260" y2="969" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="215" y1="965" x2="215" y2="973" stroke="#A9A1B3" stroke-width="1.5"/><line x1="260" y1="965" x2="260" y2="973" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="974" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.18M ops/s</text>
+<text x="185" y="987" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">844.40 ns/op · 1200 B/op · 11 allocs/op</text>
 <text x="74" y="1019" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">httprouter</text>
-<rect x="185" y="1008" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1008" width="65" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/httprouter" x1="208" y1="1012" x2="455" y2="1012" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="208" y1="1008" x2="208" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/><line x1="455" y1="1008" x2="455" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="1017" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">945.3k ops/s</text>
-<text x="185" y="1030" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1058 ns/op · 80 B/op · 4 allocs/op</text>
+<rect x="185" y="1008" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1008" width="259" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/httprouter" x1="355" y1="1012" x2="455" y2="1012" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="355" y1="1008" x2="355" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/><line x1="455" y1="1008" x2="455" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="1017" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">4.56M ops/s</text>
+<text x="185" y="1030" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">219.50 ns/op · 80 B/op · 4 allocs/op</text>
 <text x="74" y="1062" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Laravel Go</text>
-<rect x="185" y="1051" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1051" width="3" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="path_param_json/laravel_go" x1="186" y1="1055" x2="202" y2="1055" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="186" y1="1051" x2="186" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/><line x1="202" y1="1051" x2="202" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="1060" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">44.5k ops/s</text>
-<text x="185" y="1073" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">22461 ns/op · 3792 B/op · 34 allocs/op</text>
+<rect x="185" y="1051" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1051" width="13" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="path_param_json/laravel_go" x1="193" y1="1055" x2="200" y2="1055" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="193" y1="1051" x2="193" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/><line x1="200" y1="1051" x2="200" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="688" y="1060" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">235.8k ops/s</text>
+<text x="185" y="1073" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">4241 ns/op · 3792 B/op · 34 allocs/op</text>
 <text x="74" y="1105" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Goravel (Gin)</text>
-<rect x="185" y="1094" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1094" width="2" height="9" rx="4.5" fill="#746C80"/>
+<rect x="185" y="1094" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="185" y="1094" width="5" height="9" rx="4.5" fill="#746C80"/>
 <line data-sample-range="path_param_json/goravel" x1="186" y1="1098" x2="191" y2="1098" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="186" y1="1094" x2="186" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/><line x1="191" y1="1094" x2="191" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="688" y="1103" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">29.8k ops/s</text>
-<text x="185" y="1116" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">33580 ns/op · 5313 B/op · 145 allocs/op</text>
+<text x="688" y="1103" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">90.9k ops/s</text>
+<text x="185" y="1116" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">10996 ns/op · 5313 B/op · 145 allocs/op</text>
 <rect x="730" y="670" width="658" height="488" rx="8" fill="#1D1923" stroke="#3D3349"/>
 <text x="752" y="704" fill="#FFFFFF" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="20" font-weight="700">Middleware: state + header + validation</text>
 <text x="752" y="726" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="12">In-process ops/sec · paired added latency vs the same sample&#39;s plaintext route</text>
 <text x="752" y="761" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">GoForj Web</text>
-<rect x="863" y="750" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="750" width="49" height="9" rx="4.5" fill="#FF5E3A"/>
-<line data-sample-range="middleware_chain/goforj_web" x1="894" y1="754" x2="1133" y2="754" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="894" y1="750" x2="894" y2="758" stroke="#FFC24D" stroke-width="1.5"/><line x1="1133" y1="750" x2="1133" y2="758" stroke="#FFC24D" stroke-width="1.5"/>
-<text x="1366" y="759" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">713.1k ops/s</text>
-<text x="863" y="772" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1402 ns/op · 48 B/op · 3 allocs/op · +543.30 ns added</text>
+<rect x="863" y="750" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="750" width="240" height="9" rx="4.5" fill="#FF5E3A"/>
+<line data-sample-range="middleware_chain/goforj_web" x1="923" y1="754" x2="1115" y2="754" stroke="#FFC24D" stroke-width="1.5" stroke-linecap="round"/><line x1="923" y1="750" x2="923" y2="758" stroke="#FFC24D" stroke-width="1.5"/><line x1="1115" y1="750" x2="1115" y2="758" stroke="#FFC24D" stroke-width="1.5"/>
+<text x="1366" y="759" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.92M ops/s</text>
+<text x="863" y="772" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">255.40 ns/op · 48 B/op · 3 allocs/op · +159.51 ns added</text>
 <text x="752" y="804" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">net/http</text>
-<rect x="863" y="793" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="793" width="40" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/net_http" x1="877" y1="797" x2="955" y2="797" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="877" y1="793" x2="877" y2="801" stroke="#A9A1B3" stroke-width="1.5"/><line x1="955" y1="793" x2="955" y2="801" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="802" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">591.9k ops/s</text>
-<text x="863" y="815" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1690 ns/op · 400 B/op · 4 allocs/op · +783.70 ns added</text>
+<rect x="863" y="793" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="793" width="176" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/net_http" x1="952" y1="797" x2="1069" y2="797" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="952" y1="793" x2="952" y2="801" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1069" y1="793" x2="1069" y2="801" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="802" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">2.87M ops/s</text>
+<text x="863" y="815" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">348.80 ns/op · 400 B/op · 4 allocs/op · +224.40 ns added</text>
 <text x="752" y="847" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Echo</text>
-<rect x="863" y="836" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="836" width="39" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/echo" x1="884" y1="840" x2="1068" y2="840" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="884" y1="836" x2="884" y2="844" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1068" y1="836" x2="1068" y2="844" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="845" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">574.6k ops/s</text>
-<text x="863" y="858" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1740 ns/op · 32 B/op · 2 allocs/op · +1159 ns added</text>
+<rect x="863" y="836" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="836" width="240" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/echo" x1="1011" y1="840" x2="1123" y2="840" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="1011" y1="836" x2="1011" y2="844" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1123" y1="836" x2="1123" y2="844" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="845" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.92M ops/s</text>
+<text x="863" y="858" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">254.90 ns/op · 32 B/op · 2 allocs/op · +101.40 ns added</text>
 <text x="752" y="890" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gin</text>
-<rect x="863" y="879" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="879" width="26" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/gin" x1="871" y1="883" x2="919" y2="883" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="871" y1="879" x2="871" y2="887" stroke="#A9A1B3" stroke-width="1.5"/><line x1="919" y1="879" x2="919" y2="887" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="888" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">375.3k ops/s</text>
-<text x="863" y="901" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">2665 ns/op · 400 B/op · 4 allocs/op · +2393.70 ns added</text>
+<rect x="863" y="879" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="879" width="158" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/gin" x1="894" y1="883" x2="1035" y2="883" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="894" y1="879" x2="894" y2="887" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1035" y1="879" x2="1035" y2="887" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="888" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">2.58M ops/s</text>
+<text x="863" y="901" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">387.70 ns/op · 400 B/op · 4 allocs/op · +239.40 ns added</text>
 <text x="752" y="933" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Chi</text>
-<rect x="863" y="922" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="922" width="18" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/chi" x1="870" y1="926" x2="908" y2="926" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="870" y1="922" x2="870" y2="930" stroke="#A9A1B3" stroke-width="1.5"/><line x1="908" y1="922" x2="908" y2="930" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="931" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">267.1k ops/s</text>
-<text x="863" y="944" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">3743 ns/op · 768 B/op · 6 allocs/op · +2432 ns added</text>
+<rect x="863" y="922" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="922" width="119" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/chi" x1="884" y1="926" x2="1011" y2="926" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="884" y1="922" x2="884" y2="930" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1011" y1="922" x2="1011" y2="930" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="931" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.94M ops/s</text>
+<text x="863" y="944" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">515.60 ns/op · 768 B/op · 6 allocs/op · +187.30 ns added</text>
 <text x="752" y="976" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Gorilla Mux</text>
-<rect x="863" y="965" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="965" width="19" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/gorilla_mux" x1="868" y1="969" x2="955" y2="969" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="868" y1="965" x2="868" y2="973" stroke="#A9A1B3" stroke-width="1.5"/><line x1="955" y1="965" x2="955" y2="973" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="974" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">272.6k ops/s</text>
-<text x="863" y="987" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">3668 ns/op · 1320 B/op · 14 allocs/op · +2177.30 ns added</text>
+<rect x="863" y="965" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="965" width="68" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/gorilla_mux" x1="877" y1="969" x2="953" y2="969" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="877" y1="965" x2="877" y2="973" stroke="#A9A1B3" stroke-width="1.5"/><line x1="953" y1="965" x2="953" y2="973" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="974" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">1.11M ops/s</text>
+<text x="863" y="987" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">897.30 ns/op · 1320 B/op · 14 allocs/op · +394.20 ns added</text>
 <text x="752" y="1019" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">httprouter</text>
-<rect x="863" y="1008" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1008" width="55" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/httprouter" x1="889" y1="1012" x2="1122" y2="1012" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="889" y1="1008" x2="889" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1122" y1="1008" x2="1122" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="1017" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">814.7k ops/s</text>
-<text x="863" y="1030" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">1227 ns/op · 400 B/op · 4 allocs/op · +860.80 ns added</text>
+<rect x="863" y="1008" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1008" width="200" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/httprouter" x1="962" y1="1012" x2="1133" y2="1012" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="962" y1="1008" x2="962" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/><line x1="1133" y1="1008" x2="1133" y2="1016" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="1017" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">3.27M ops/s</text>
+<text x="863" y="1030" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">305.70 ns/op · 400 B/op · 4 allocs/op · +229.68 ns added</text>
 <text x="752" y="1062" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Laravel Go</text>
-<rect x="863" y="1051" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1051" width="5" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/laravel_go" x1="864" y1="1055" x2="879" y2="1055" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="864" y1="1051" x2="864" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/><line x1="879" y1="1051" x2="879" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="1060" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">68.3k ops/s</text>
-<text x="863" y="1073" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">14634 ns/op · 4152 B/op · 35 allocs/op · −3124 ns added</text>
+<rect x="863" y="1051" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1051" width="13" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/laravel_go" x1="874" y1="1055" x2="878" y2="1055" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="874" y1="1051" x2="874" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/><line x1="878" y1="1051" x2="878" y2="1059" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="1060" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">211.4k ops/s</text>
+<text x="863" y="1073" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">4731 ns/op · 4152 B/op · 35 allocs/op · +1194 ns added</text>
 <text x="752" y="1105" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Goravel (Gin)</text>
-<rect x="863" y="1094" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1094" width="2" height="9" rx="4.5" fill="#746C80"/>
-<line data-sample-range="middleware_chain/goravel" x1="863" y1="1098" x2="870" y2="1098" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="863" y1="1094" x2="863" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/><line x1="870" y1="1094" x2="870" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/>
-<text x="1366" y="1103" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">20.2k ops/s</text>
-<text x="863" y="1116" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">49412 ns/op · 5866 B/op · 150 allocs/op · −13435 ns added</text>
+<rect x="863" y="1094" width="270" height="9" rx="4.5" fill="#2C2734"/><rect x="863" y="1094" width="6" height="9" rx="4.5" fill="#746C80"/>
+<line data-sample-range="middleware_chain/goravel" x1="867" y1="1098" x2="869" y2="1098" stroke="#A9A1B3" stroke-width="1.5" stroke-linecap="round"/><line x1="867" y1="1094" x2="867" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/><line x1="869" y1="1094" x2="869" y2="1102" stroke="#A9A1B3" stroke-width="1.5"/>
+<text x="1366" y="1103" fill="#FFFFFF" text-anchor="end" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" font-weight="650">91.1k ops/s</text>
+<text x="863" y="1116" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">10978 ns/op · 5866 B/op · 150 allocs/op · +1243 ns added</text>
 <line x1="52" y1="1194" x2="1388" y2="1194" stroke="#2A2333"/>
-<text x="52" y="1227" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="14">go1.27.0 · darwin/arm64 · Apple M4 Max · GOMAXPROCS=1 · median of 9 samples · benchtime=1s · revision b401add5c9ff</text>
+<text x="52" y="1227" fill="#A9A1B3" font-family="Inter, system-ui, sans-serif" font-size="14">go1.27.0 · darwin/arm64 · Apple M4 Max · GOMAXPROCS=1 · median of 9 samples · benchtime=1s · revision 82a66f8f6aa6</text>
 <text x="52" y="1255" fill="#746C80" font-family="Inter, system-ui, sans-serif" font-size="13">Loopback is HTTP/1.1 req/s; other panels are in-process ServeHTTP ops/s. Small differences and overlapping ranges are not rankings.</text>
 <text x="52" y="1283" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13">Environment: Kernel Darwin 25.5.0 · CGO_ENABLED=1 · GOARM64=v8.0 · GODEBUG=(unset) · GOEXPERIMENT=(unset) · GOFLAGS=(unset)</text>
-<text x="52" y="1305" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13">Inputs sha256:0507d97cb7c795d08b5f04f3979e8ae1dc4174a3219d35835ecaff14a016d1c7</text>
+<text x="52" y="1305" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13">Inputs sha256:a9879c6858743f2ae298e0fe9b93885b98feb9831a98a183bf690cd4b213a14d</text>
 <text x="52" y="1327" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13">Dependencies: net/http go1.27.0 · GoForj Web local checkout · Echo v5.4.7 · Gin v1.12.0 · Chi v5.5.0 · Gorilla Mux v1.8.1 · httprouter v1.3.0</text>
 <text x="52" y="1349" fill="#746C80" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13">Laravel Go v0.3.0 · Goravel v1.18.1-0.20261201083003-79597ac7b892 · Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9</text>
 </svg>
