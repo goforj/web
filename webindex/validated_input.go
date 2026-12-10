@@ -11,8 +11,14 @@ import (
 
 // inputPackage holds the source needed to describe local input.Define declarations.
 type inputPackage struct {
-	models      map[string]*ast.StructType
+	models      map[string]*inputModel
 	definitions map[string]*ast.FuncLit
+}
+
+// inputModel retains file-scoped import aliases for types used in the model.
+type inputModel struct {
+	fields  *ast.StructType
+	imports map[string]string
 }
 
 // validatedInputs indexes only packages importing the model input DSL.
@@ -40,7 +46,7 @@ func validatedInputs(files []*parsedFile) map[string]*inputPackage {
 					continue
 				}
 				if packages[dir] == nil {
-					packages[dir] = &inputPackage{models: map[string]*ast.StructType{}, definitions: map[string]*ast.FuncLit{}}
+					packages[dir] = &inputPackage{models: map[string]*inputModel{}, definitions: map[string]*ast.FuncLit{}}
 				}
 				packages[dir].definitions[value.Names[0].Name] = fn
 			}
@@ -54,6 +60,7 @@ func validatedInputs(files []*parsedFile) map[string]*inputPackage {
 		if pkg == nil {
 			continue
 		}
+		imports := sourceImportPathsByAlias(file.File)
 		for _, decl := range file.File.Decls {
 			group, ok := decl.(*ast.GenDecl)
 			if !ok || group.Tok != token.TYPE {
@@ -62,7 +69,7 @@ func validatedInputs(files []*parsedFile) map[string]*inputPackage {
 			for _, spec := range group.Specs {
 				t := spec.(*ast.TypeSpec)
 				if st, ok := t.Type.(*ast.StructType); ok {
-					pkg.models[t.Name.Name] = st
+					pkg.models[t.Name.Name] = &inputModel{fields: st, imports: imports}
 				}
 			}
 		}
@@ -118,7 +125,7 @@ func (pkg *inputPackage) inputBody(expr ast.Expr) BodyShape {
 		if field == "" {
 			return body
 		}
-		name, property := inputProperty(pkg.models[typ.Name], field)
+		name, property := pkg.models[typ.Name].property(field)
 		if name == "" {
 			return body
 		}
@@ -185,9 +192,9 @@ func selectedInputField(expr ast.Expr, model, rules *ast.Ident) (string, bool) {
 	}
 }
 
-// inputProperty reads the model's public key and primitive wire type without exposing undeclared columns.
-func inputProperty(st *ast.StructType, field string) (string, map[string]any) {
-	for _, f := range st.Fields.List {
+// property reads the model's public key and primitive wire type without exposing undeclared columns.
+func (m *inputModel) property(field string) (string, map[string]any) {
+	for _, f := range m.fields.Fields.List {
 		for _, id := range f.Names {
 			if id.Name != field {
 				continue
@@ -203,6 +210,9 @@ func inputProperty(st *ast.StructType, field string) (string, map[string]any) {
 			t := f.Type
 			if ptr, ok := t.(*ast.StarExpr); ok {
 				t = ptr.X
+			}
+			if path, symbol, ok := importedSelector(t, m.imports); ok && path == "time" && symbol == "Time" {
+				return name, map[string]any{"type": "string", "format": "date-time"}
 			}
 			property := map[string]any{}
 			if typ, ok := t.(*ast.Ident); ok {
