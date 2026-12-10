@@ -481,7 +481,8 @@ func customCodecContract(named *types.Named) (string, string) {
 	if named == nil {
 		return "", ""
 	}
-	for _, candidate := range []types.Type{named, types.NewPointer(named)} {
+	sets := [2]*types.MethodSet{types.NewMethodSet(named), types.NewMethodSet(types.NewPointer(named))}
+	for _, candidate := range sets {
 		if methodSetHasMarshaler(candidate, "MarshalJSON") {
 			return "json.Marshaler", "custom_marshaler_schema"
 		}
@@ -489,7 +490,7 @@ func customCodecContract(named *types.Named) (string, string) {
 			return "json.Unmarshaler", "custom_unmarshaler_schema"
 		}
 	}
-	for _, candidate := range []types.Type{named, types.NewPointer(named)} {
+	for _, candidate := range sets {
 		if methodSetHasMarshaler(candidate, "MarshalText") {
 			return "encoding.TextMarshaler", "custom_marshaler_schema"
 		}
@@ -511,8 +512,7 @@ func hasCustomCodec(typeOf types.Type) bool {
 }
 
 // methodSetHasMarshaler applies the standard marshaler signature so unrelated same-named helpers do not erase an otherwise trustworthy schema.
-func methodSetHasMarshaler(typeOf types.Type, methodName string) bool {
-	methodSet := types.NewMethodSet(typeOf)
+func methodSetHasMarshaler(methodSet *types.MethodSet, methodName string) bool {
 	for index := 0; index < methodSet.Len(); index++ {
 		method, ok := methodSet.At(index).Obj().(*types.Func)
 		if !ok || method.Name() != methodName {
@@ -534,8 +534,7 @@ func methodSetHasMarshaler(typeOf types.Type, methodName string) bool {
 }
 
 // methodSetHasUnmarshaler applies the standard decoder signature so request-only codecs cannot expose an underlying storage shape as their wire contract.
-func methodSetHasUnmarshaler(typeOf types.Type, methodName string) bool {
-	methodSet := types.NewMethodSet(typeOf)
+func methodSetHasUnmarshaler(methodSet *types.MethodSet, methodName string) bool {
 	for index := 0; index < methodSet.Len(); index++ {
 		method, ok := methodSet.At(index).Obj().(*types.Func)
 		if !ok || method.Name() != methodName {
@@ -1203,7 +1202,8 @@ func isJSONMapKeyType(typeOf types.Type) bool {
 	unaliased := types.Unalias(typeOf)
 	if named, ok := unaliased.(*types.Named); ok {
 		for _, candidate := range []types.Type{named, types.NewPointer(named)} {
-			if methodSetHasMarshaler(candidate, "MarshalText") || methodSetHasUnmarshaler(candidate, "UnmarshalText") {
+			set := types.NewMethodSet(candidate)
+			if methodSetHasMarshaler(set, "MarshalText") || methodSetHasUnmarshaler(set, "UnmarshalText") {
 				return false
 			}
 		}
