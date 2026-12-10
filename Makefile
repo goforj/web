@@ -12,7 +12,7 @@ bench-frameworks: ##@benchmarks Benchmark supported HTTP frameworks.
 	cd docs && GOWORK=off go test ./bench -run '^$$' -bench '^BenchmarkHTTPStacks$$' -benchmem -count=1 -cpu=1
 
 bench-svg: ##@benchmarks Render and verify benchmark SVG snapshots.
-	cd docs && BENCH_RENDER=1 BENCH_REQUIRE_CLEAN_SNAPSHOT=1 GOWORK=off go test -tags=benchrender ./bench -run '^TestRenderBenchmarks$$' -count=1 -v
+	cd docs && BENCH_RENDER=1 BENCH_REQUIRE_CLEAN_SNAPSHOT=1 GOWORK=off go test -timeout 30m -tags=benchrender ./bench -run '^TestRenderBenchmarks$$' -count=1 -v
 
 bench-svg-preview: ##@benchmarks Render benchmark SVG previews without a clean snapshot.
 	cd docs && BENCH_RENDER=1 BENCH_ALLOW_DIRTY=1 GOWORK=off go test -tags=benchrender ./bench -run '^TestRenderBenchmarks$$' -count=1 -v
