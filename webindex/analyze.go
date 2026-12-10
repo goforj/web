@@ -299,8 +299,8 @@ func contextAPIFromType(expr ast.Expr, imports map[string]string, ingressHTTPPac
 	if selector.Sel.Name != "Context" {
 		return "", false
 	}
-	switch importPath {
-	case "goforj.dev/web":
+	switch canonicalForjImport(importPath) {
+	case webFrameworkImportPath:
 		return contextAPIWeb, true
 	case "github.com/labstack/echo/v4", "github.com/labstack/echo/v5":
 		return contextAPIEcho, true

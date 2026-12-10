@@ -62,7 +62,7 @@ func frameworkConstructorName(call *ast.CallExpr, imports map[string]string) (st
 		return "", false
 	}
 	importPath, name, ok := importedSelector(call.Fun, imports)
-	if !ok || importPath != webFrameworkImportPath {
+	if !ok || canonicalForjImport(importPath) != webFrameworkImportPath {
 		return "", false
 	}
 	switch name {

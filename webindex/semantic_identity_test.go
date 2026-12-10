@@ -17,7 +17,7 @@ func TestRunResolvesBareHandlersAsPackageFunctions(t *testing.T) {
 		"internal/health/controller.go": `package health
 import (
 	"net/http"
-	"goforj.dev/web"
+	"github.com/goforj/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -207,7 +207,7 @@ func TestRunPreservesParameterizedMiddlewareIdentity(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"goforj.dev/web"
+	"github.com/goforj/web"
 	"example.com/auth"
 )
 type Controller struct{}

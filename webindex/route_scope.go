@@ -2192,7 +2192,7 @@ func callReferencesMiddlewareSequence(call *ast.CallExpr, values map[string]midd
 // isFrameworkMiddlewareType recognizes Middleware through the exact framework import and any legal source alias.
 func isFrameworkMiddlewareType(expression ast.Expr, imports map[string]string) bool {
 	importPath, name, ok := importedSelector(expression, imports)
-	return ok && importPath == webFrameworkImportPath && name == "Middleware"
+	return ok && canonicalForjImport(importPath) == webFrameworkImportPath && name == "Middleware"
 }
 
 // isFrameworkMiddlewareSliceType recognizes only slices whose element is the exact framework Middleware type.

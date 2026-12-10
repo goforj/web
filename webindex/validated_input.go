@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 )
 
 // inputPackage holds the source needed to describe local input.Define declarations.
@@ -72,7 +73,15 @@ func validatedInputs(files []*parsedFile) map[string]*inputPackage {
 // packageCall requires an imported package qualifier rather than a similarly named local method.
 func packageCall(call *ast.CallExpr, imports map[string]string, pkg, method string) bool {
 	path, name, ok := importedSelector(call.Fun, imports)
-	return ok && path == pkg && name == method
+	return ok && name == method && canonicalForjImport(path) == canonicalForjImport(pkg)
+}
+
+// canonicalForjImport lets the index read Apps throughout the public module path migration.
+func canonicalForjImport(path string) string {
+	if module, ok := strings.CutPrefix(path, "github.com/goforj/"); ok {
+		return "goforj.dev/" + module
+	}
+	return path
 }
 
 // inputBody projects only unconditional field selections and otherwise leaves the JSON object open.
@@ -171,7 +180,7 @@ func selectedInputField(expr ast.Expr, model, rules *ast.Ident) (string, bool) {
 			}
 			return member.Sel.Name, optional
 		}
-		optional = optional || sel.Sel.Name == "Optional"
+		optional = optional || sel.Sel.Name == "Optional" || sel.Sel.Name == "RequiredWhen"
 		expr = sel.X
 	}
 }
