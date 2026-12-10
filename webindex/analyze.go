@@ -38,6 +38,7 @@ type analyzedIssue struct {
 
 // handlerSchemaContext connects the fast handler walk to optional checked type information without changing serialized models.
 type handlerSchemaContext struct {
+	Inputs             *inputPackage
 	FileSet            *token.FileSet
 	Registry           *typedSchemaRegistry
 	Imports            map[string]string
@@ -127,6 +128,17 @@ func analyzeHandlerWithTypes(fn *ast.FuncDecl, schemaContext handlerSchemaContex
 			return true
 		}
 
+		if len(call.Args) == 2 && packageCall(call, schemaContext.Imports, "github.com/goforj/web", "BindValid") {
+			if api, ok := contextAPIForReceiver(call.Args[0], contextReceivers); ok && api == contextAPIWeb {
+				body := schemaContext.Inputs.inputBody(call.Args[1])
+				key := body.Source + "|" + schemaFingerprint(body.Schema)
+				if _, seen := bodySeen[key]; !seen {
+					bodySeen[key] = struct{}{}
+					bodyCandidates = append(bodyCandidates, body)
+				}
+			}
+			return true
+		}
 		if kind, ok := echoGetParameterKind(sel, contextReceivers); ok {
 			switch kind {
 			case "query":

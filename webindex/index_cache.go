@@ -28,7 +28,7 @@ const (
 	// indexCacheFormatVersion invalidates persisted analysis whenever its binary representation changes.
 	indexCacheFormatVersion = 5
 	// indexCacheAnalyzerEpoch must change with analyzer semantics, including local development replacements whose module version remains devel.
-	indexCacheAnalyzerEpoch = "goforj-webindex-analysis-v1"
+	indexCacheAnalyzerEpoch = "goforj-webindex-analysis-v2"
 	// indexCacheAnalyzerModulePath identifies the executing analyzer in Go build metadata.
 	indexCacheAnalyzerModulePath = "github.com/goforj/web"
 	// indexCacheTypedDependencyEpoch invalidates incremental state whenever the dependency model changes without changing analyzer output semantics.

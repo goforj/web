@@ -33,6 +33,7 @@ type discoveredRoute struct {
 
 // discoveredHandler retains the declaration and import context needed for conservative contract inference.
 type discoveredHandler struct {
+	Inputs     *inputPackage
 	Package    string
 	ImportPath string
 	Receiver   string
@@ -76,6 +77,7 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 	var handlers []discoveredHandler
 	groupPrefixes := map[string]struct{}{}
 	mapping := buildRouterMapping(parsed, scope)
+	inputs := validatedInputs(parsed)
 	appendVariadicMiddlewareDiagnostic := func(call *ast.CallExpr, dynamic bool) {
 		if !dynamic {
 			return
@@ -97,6 +99,7 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 			if ok {
 				pos := fset.Position(fn.Pos())
 				handlers = append(handlers, discoveredHandler{
+					Inputs:     inputs[filepath.Dir(pf.Path)],
 					Package:    pf.PackageName,
 					ImportPath: scope.packageImportPath(pf.Path),
 					Receiver:   receiverName(fn),

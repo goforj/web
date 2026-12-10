@@ -1,0 +1,49 @@
+package webindex
+
+import (
+	"encoding/json"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"testing"
+)
+
+// TestValidatedInputBody checks the public keys, required fields, and server-owned field exclusion.
+func TestValidatedInputBody(t *testing.T) {
+	fs := token.NewFileSet()
+	model, err := parser.ParseFile(fs, "app/model.go", "package app\ntype Post struct { ID int; Title string `json:\"title\"`; Minutes *int `json:\"minutes\"` }", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	controller, err := parser.ParseFile(fs, "app/controller.go", `package app
+import ("github.com/goforj/web"; "github.com/goforj/validation/input")
+var create = input.Define(func(p *Post, r *input.Rules) {
+	r.Field(&p.Title).NotBlank()
+	r.Field(&p.Minutes).Optional().Range(1,120)
+})
+var dynamic = input.Define(func(p *Post, r *input.Rules) {
+	if includeTitle() { r.Field(&p.Title) }
+})
+func store(c web.Context) error {
+	_,err:=web.BindValid(c,create)
+	return err
+}`, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkgs := validatedInputs([]*parsedFile{{Path: "app/model.go", File: model}, {Path: "app/controller.go", File: controller}})
+	ctx := handlerSchemaContext{Inputs: pkgs["app"], Imports: sourceImportPathsByAlias(controller)}
+	out := analyzeHandlerWithTypes(controller.Decls[3].(*ast.FuncDecl), ctx)
+	if out.Body == nil {
+		t.Fatal("missing create input")
+	}
+	raw, _ := json.Marshal(out.Body.Schema)
+	if got, want := string(raw), `{"properties":{"minutes":{"type":"integer"},"title":{"type":"string"}},"required":["title"],"type":"object"}`; got != want {
+		t.Fatalf("body = %s, want %s", got, want)
+	}
+	dynamic := pkgs["app"].inputBody(ast.NewIdent("dynamic"))
+	raw, _ = json.Marshal(dynamic.Schema)
+	if string(raw) != `{"type":"object"}` || dynamic.Confidence != "low" {
+		t.Fatalf("dynamic rule selection advertised as static: %+v", dynamic)
+	}
+}
