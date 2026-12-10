@@ -253,6 +253,10 @@ func loadTypedSchemaRegistryIncremental(ctx context.Context, request typedSchema
 		}
 	}
 
+	if !validIncrementalImports(entries) {
+		return typedSchemaIncrementalResult{}, false, nil
+	}
+
 	currentSelected := map[string]bool{}
 	for _, handlerFile := range request.HandlerFiles {
 		canonical, canonicalErr := canonicalSourceFile(handlerFile)
@@ -365,6 +369,36 @@ func loadTypedSchemaRegistryIncremental(ctx context.Context, request typedSchema
 		result.State = updated
 	}
 	return result, true, nil
+}
+
+// validIncrementalImports rejects missing and cyclic imports before individual export records are decoded on demand.
+func validIncrementalImports(entries map[string]*typedSchemaIncrementalPackageState) bool {
+	// An entry is false while visiting its imports and true once its subtree is valid.
+	seen := map[string]bool{"unsafe": true}
+	var visit func(string) bool
+	visit = func(path string) bool {
+		if valid, exists := seen[path]; exists {
+			return valid
+		}
+		entry := entries[path]
+		if entry == nil {
+			return false
+		}
+		seen[path] = false
+		for _, imported := range entry.Imports {
+			if !visit(imported.Target) {
+				return false
+			}
+		}
+		seen[path] = true
+		return true
+	}
+	for path := range entries {
+		if !visit(path) {
+			return false
+		}
+	}
+	return true
 }
 
 // typedSchemaIncrementalPackageStateValid rejects malformed records before an artifact decoder or importer consumes them.
@@ -1068,11 +1102,8 @@ func (loader *typedSchemaIncrementalLoader) loadPackage(path string) (*packages.
 	if loader.selected[path] && loader.changed[path] {
 		return loader.checkSelectedPackage(entry)
 	}
-	for _, imported := range entry.Imports {
-		if _, err := loader.loadPackage(imported.Target); err != nil {
-			return nil, err
-		}
-	}
+	// Export data includes the transitive types in a package's public API.
+	// Load dependencies of changed packages through the type checker's importer.
 	decoded, ok := readTypedSchemaIncrementalArtifact(entry.Artifact, loader.fset, loader.typesPackages, entry.Path)
 	if !ok || decoded.Name() != entry.Name {
 		return nil, typedSchemaIncrementalUnsupported{reason: "decode package artifact for " + path}

@@ -123,7 +123,7 @@ func normalize(routes []discoveredRoute, handlersByName map[string][]discoveredH
 			})
 		}
 
-		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Imports: h.Imports, ingressHTTPPackage: r.ingressHTTPPackage})
+		analyzed := analyzeHandlerWithTypes(h.Decl, handlerSchemaContext{FileSet: fset, Registry: registry, Inputs: h.Inputs, Imports: h.Imports, ingressHTTPPackage: r.ingressHTTPPackage})
 		routePathParameters := extractPathParamsFromRoute(op.Path)
 		routePathNames := map[string]struct{}{}
 		for _, parameter := range routePathParameters {

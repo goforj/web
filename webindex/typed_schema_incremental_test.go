@@ -103,6 +103,42 @@ func TestTypedSchemaIncrementalStateChecksOnlyChangedSelectedPackage(t *testing.
 	}
 }
 
+// TestIncrementalImportIdentity checks that a later direct import reuses a type already present in another package's export data.
+func TestIncrementalImportIdentity(t *testing.T) {
+	root, handlers := writeMultiPackageTypedSchemaFixture(t, 1)
+	loaded := loadTypedSchemaIncrementalFixturePackages(t, root, handlers)
+	state, ok, err := buildTypedSchemaIncrementalState(t.Context(), root, "fixture", nil, loaded)
+	if err != nil || !ok {
+		t.Fatalf("capture package exports: supported=%t err=%v", ok, err)
+	}
+	loader := typedSchemaIncrementalLoader{
+		ctx:           t.Context(),
+		fset:          token.NewFileSet(),
+		packages:      make(map[string]*typedSchemaIncrementalPackageState),
+		typesPackages: map[string]*types.Package{"unsafe": types.Unsafe},
+		loaded:        make(map[string]*packages.Package), loading: make(map[string]bool),
+	}
+	for i := range state.Packages {
+		entry := &state.Packages[i]
+		loader.packages[entry.Path] = entry
+	}
+	handler, err := loader.loadPackage(loaded[0].PkgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loader.loaded) != 1 {
+		t.Fatalf("restoring one handler decoded %d packages", len(loader.loaded))
+	}
+	parameter := handler.Types.Scope().Lookup("Handle").Type().(*types.Signature).Params().At(0).Type()
+	webPackage, err := loader.loadPackage(webFrameworkImportPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !types.Identical(parameter, webPackage.Types.Scope().Lookup("Context").Type()) {
+		t.Fatal("the restored handler and the direct import disagree on web.Context")
+	}
+}
+
 // TestTypedSchemaIncrementalStateRestoresLiteralSchemas verifies persisted expression artifacts retain constants needed to project fixed map and array shapes.
 func TestTypedSchemaIncrementalStateRestoresLiteralSchemas(t *testing.T) {
 	root := t.TempDir()
@@ -355,6 +391,20 @@ func TestTypedSchemaIncrementalStateRejectsAmbiguousPersistedMetadata(t *testing
 			name: "duplicate package path",
 			mutate: func(_ testing.TB, state *typedSchemaIncrementalState, _ *typedSchemaIncrementalRequest) {
 				state.Packages = append(state.Packages, state.Packages[0])
+			},
+		},
+		{
+			name: "missing import target",
+			mutate: func(t testing.TB, state *typedSchemaIncrementalState, _ *typedSchemaIncrementalRequest) {
+				entry := typedSchemaIncrementalStateForDirectory(t, state, filepath.Dir(handlerFiles[0]))
+				entry.Imports[0].Target = "example.com/missing"
+			},
+		},
+		{
+			name: "import cycle",
+			mutate: func(t testing.TB, state *typedSchemaIncrementalState, _ *typedSchemaIncrementalRequest) {
+				entry := typedSchemaIncrementalStateForDirectory(t, state, filepath.Dir(handlerFiles[0]))
+				entry.Imports[0].Target = entry.Path
 			},
 		},
 		{

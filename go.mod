@@ -7,6 +7,7 @@ require github.com/labstack/echo/v5 v5.4.7
 require (
 	github.com/getkin/kin-openapi v0.153.0
 	github.com/goforj/str v1.3.0
+	github.com/goforj/validation v0.3.0
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/common v0.74.0
