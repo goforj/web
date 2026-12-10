@@ -11,7 +11,7 @@ require (
 	github.com/gorilla/mux v1.8.1
 	github.com/julienschmidt/httprouter v1.3.0
 	github.com/labstack/echo/v5 v5.4.7
-	go.laravel.com v0.2.0
+	go.laravel.com v0.3.0
 )
 
 require (
