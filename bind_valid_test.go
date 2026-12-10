@@ -1,6 +1,9 @@
 package web_test
 
 import (
+	"context"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +12,7 @@ import (
 	"github.com/goforj/validation/input"
 	"github.com/goforj/web"
 	"github.com/goforj/web/adapter/echoweb"
+	"github.com/goforj/web/webtest"
 )
 
 // TestBindValid exercises the default adapter error renderer and the body limit during reads.
@@ -45,5 +49,26 @@ func TestBindValid(t *testing.T) {
 		if rec.Code != test.status || strings.TrimSpace(rec.Body.String()) != test.want {
 			t.Errorf("response = %d %s", rec.Code, rec.Body)
 		}
+	}
+}
+
+// unavailableInput simulates an operational failure outside JSON validation.
+type unavailableInput struct{ cause error }
+
+// Decode returns the operational failure to exercise error propagation.
+func (s unavailableInput) Decode(context.Context, io.Reader) (*string, error) { return nil, s.cause }
+
+// TestBindValidPropagatesErrors keeps application failures distinct from malformed payloads.
+func TestBindValidPropagatesErrors(t *testing.T) {
+	want := errors.New("reader unavailable")
+	req := httptest.NewRequest(http.MethodPost, "/posts", strings.NewReader("{}"))
+	ctx := webtest.NewContext(req, httptest.NewRecorder(), "/posts", nil)
+	if _, err := web.BindValid(ctx, unavailableInput{want}); err != want {
+		t.Fatalf("operational error = %v", err)
+	}
+	req.Body = nil
+	_, err := web.BindValid(ctx, unavailableInput{want})
+	if !errors.Is(err, io.EOF) || err.Error() != "invalid_payload" {
+		t.Fatalf("missing body error = %v", err)
 	}
 }
