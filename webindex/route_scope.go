@@ -123,15 +123,21 @@ func newRouteScopeWithModulePath(root string, compositionPath string, parsed []*
 		}
 		scope.active = true
 		scope.compositionFile = path
-		groups := collectCompositionRouteGroups(pf, scope)
+		groups, diagnostics, mounted := routeMapComposition(pf, scope)
+		if !mounted {
+			groups = collectCompositionRouteGroups(pf, scope)
+		}
 		scope.providers = providersFromScopedRouteGroups(groups)
 		scope.placements, scope.inlineRoutes = scopedRoutePlacements(groups)
 		scope.providerCalls = providerCallsFromScopedRouteGroups(groups)
 		scope.groupCalls = scopedRouteGroupCalls(groups)
-		scope.diagnostics = routeCompositionDiagnostics(pf, scope)
-		scope.diagnostics = append(scope.diagnostics, historicalRouteCompositionDiagnostics(pf)...)
+		if !mounted {
+			diagnostics = routeCompositionDiagnostics(pf, scope)
+			diagnostics = append(diagnostics, historicalRouteCompositionDiagnostics(pf)...)
+			diagnostics = append(diagnostics, compositionEntrypointDiagnostics(pf)...)
+		}
+		scope.diagnostics = diagnostics
 		scope.diagnostics = append(scope.diagnostics, scopedRoutePlacementDiagnostics(groups)...)
-		scope.diagnostics = append(scope.diagnostics, compositionEntrypointDiagnostics(pf)...)
 		return scope, nil
 	}
 	return routeScope{}, fmt.Errorf("route composition file not found: %s", compositionPath)
