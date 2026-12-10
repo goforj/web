@@ -342,7 +342,7 @@ Whiskers in every panel show the observed sample minimum and maximum. The first 
 
 Bars are scaled independently within each panel, and small differences should not be treated as rankings. These are microbenchmarks and loopback ceilings, not production capacity forecasts.
 
-Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `f6fb73be5c40`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:f5bb4ba008b5b38e3c415d05cea44e0231921e4ea47f0544fa0dab863dee3bcf`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.2.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
+Measured with `go1.27.4` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `5b381869e19e`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:0f80622edb1bdd7dc7797884e393e2c79ee527eb46bf3cd596d6f5c54734e54c`. Dependencies: net/http go1.27.4, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.3.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
 
 Fiber is omitted because its `fasthttp` engine is not directly comparable in this shared `net/http` suite. See the [benchmark methodology](docs/bench/README.md) and [recorded sample rows](docs/bench/benchmarks_rows.json).
 
