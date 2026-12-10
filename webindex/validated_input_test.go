@@ -11,14 +11,15 @@ import (
 // TestValidatedInputBody checks the public keys, required fields, and server-owned field exclusion.
 func TestValidatedInputBody(t *testing.T) {
 	fs := token.NewFileSet()
-	model, err := parser.ParseFile(fs, "app/model.go", "package app\ntype Post struct { ID int; Title string `json:\"title\"`; Minutes *int `json:\"minutes\"` }", 0)
+	model, err := parser.ParseFile(fs, "app/model.go", "package app\ntype Post struct { ID int; Subtitle string; Title string `json:\"title\"`; Minutes *int `json:\"minutes\"` }", 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	controller, err := parser.ParseFile(fs, "app/controller.go", `package app
-import ("github.com/goforj/web"; "github.com/goforj/validation/input")
+import ("github.com/goforj/web"; "goforj.dev/validation/input")
 var create = input.Define(func(p *Post, r *input.Rules) {
 	r.Field(&p.Title).NotBlank()
+	r.Field(&p.Subtitle).RequiredWhen(&p.Title,"Notice").Message("Add a subtitle")
 	r.Field(&p.Minutes).Optional().Range(1,120)
 })
 var dynamic = input.Define(func(p *Post, r *input.Rules) {
@@ -38,7 +39,7 @@ func store(c web.Context) error {
 		t.Fatal("missing create input")
 	}
 	raw, _ := json.Marshal(out.Body.Schema)
-	if got, want := string(raw), `{"properties":{"minutes":{"type":"integer"},"title":{"type":"string"}},"required":["title"],"type":"object"}`; got != want {
+	if got, want := string(raw), `{"properties":{"Subtitle":{"type":"string"},"minutes":{"type":"integer"},"title":{"type":"string"}},"required":["title"],"type":"object"}`; got != want {
 		t.Fatalf("body = %s, want %s", got, want)
 	}
 	dynamic := pkgs["app"].inputBody(ast.NewIdent("dynamic"))
