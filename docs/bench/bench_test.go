@@ -20,8 +20,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-chi/chi/v5"
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
 	"github.com/goravel/framework/contracts/config"
 	goravelfoundation "github.com/goravel/framework/contracts/foundation"
 	goravelhttp "github.com/goravel/framework/contracts/http"

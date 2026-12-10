@@ -16,7 +16,7 @@ func TestValidatedInputBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	controller, err := parser.ParseFile(fs, "app/controller.go", `package app
-import ("github.com/goforj/web"; "github.com/goforj/validation/input")
+import ("goforj.dev/web"; "github.com/goforj/validation/input")
 var create = input.Define(func(p *Post, r *input.Rules) {
 	r.Field(&p.Title).NotBlank()
 	r.Field(&p.Minutes).Optional().Range(1,120)

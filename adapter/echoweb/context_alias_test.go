@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/middleware"
 	echo "github.com/labstack/echo/v5"
 )
 

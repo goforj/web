@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/web/webprometheus"
 	"github.com/prometheus/client_golang/prometheus"
+	"goforj.dev/web/webprometheus"
 )
 
 func main() {

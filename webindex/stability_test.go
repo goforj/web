@@ -75,7 +75,7 @@ func writeStabilityFixture(t *testing.T) string {
 		"internal/health/controller.go": `package health
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {

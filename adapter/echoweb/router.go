@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"github.com/gorilla/websocket"
 	echo "github.com/labstack/echo/v5"
 )

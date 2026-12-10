@@ -10,7 +10,7 @@ import (
 func TestRouteMapComposition(t *testing.T) {
 	parse := func(body string) ([]scopedRouteGroup, []Diagnostic, bool) {
 		t.Helper()
-		file, err := parser.ParseFile(token.NewFileSet(), "routes.go", "package app\nimport w \"github.com/goforj/web\"\nfunc ProvideRoutes(c *Controller) []w.RouteGroup {"+body+"}", 0)
+		file, err := parser.ParseFile(token.NewFileSet(), "routes.go", "package app\nimport w \"goforj.dev/web\"\nfunc ProvideRoutes(c *Controller) []w.RouteGroup {"+body+"}", 0)
 		if err != nil {
 			t.Fatal(err)
 		}

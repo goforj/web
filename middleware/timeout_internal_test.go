@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // TestTimeoutWithConfigTerminalOutcomes verifies each terminal outcome keeps sole ownership of the response.

@@ -17,7 +17,7 @@ func TestRunScopesInlineAndProviderRoutesToReturnedValues(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -33,7 +33,7 @@ func (c *Controller) Dead(ctx web.Context) error { return ctx.NoContent(http.Sta
 import (
 	"net/http"
 	"slices"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/returned/internal/report"
 )
 func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
@@ -86,7 +86,7 @@ func TestRunDiagnosesUnsupportedRouteControlFlow(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -100,7 +100,7 @@ func enabled() bool { return true }
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/flow/internal/report"
 )
 func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
@@ -134,7 +134,7 @@ func TestRunScopesHistoricalAppRoutes(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route { return []web.Route{web.NewRoute(http.MethodGet, "/report", c.Show)} }
@@ -143,7 +143,7 @@ func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.Sta
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/historical/internal/report"
 )
 type AppRoutes struct { app []web.Route }
@@ -176,7 +176,7 @@ func TestRunScopesHistoricalGuardedAppRoutes(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) PublicRoutes() []web.Route { return []web.Route{web.NewRoute(http.MethodGet, "/public", c.Public)} }
@@ -185,14 +185,14 @@ func (c *Controller) Public(ctx web.Context) error { return ctx.NoContent(http.S
 func (c *Controller) Protected(ctx web.Context) error { return ctx.NoContent(http.StatusNoContent) }
 `,
 		"internal/auth/service.go": `package auth
-import "github.com/goforj/web"
+import "goforj.dev/web"
 type Service struct{}
 func (s *Service) RequireAuth(next web.Handler) web.Handler { return next }
 func (s *Service) RequireOfficer(next web.Handler) web.Handler { return next }
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/historicalguard/internal/auth"
 	"example.com/historicalguard/internal/report"
 )
@@ -248,7 +248,7 @@ func TestRunRejectsRepeatedProviderPlacement(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route { return []web.Route{web.NewRoute(http.MethodGet, "/report", c.Show)} }
@@ -256,7 +256,7 @@ func (c *Controller) Show(ctx web.Context) error { return ctx.NoContent(http.Sta
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/repeated/internal/report"
 )
 func ProvideRoutes(controller *report.Controller) []web.RouteGroup {
@@ -312,7 +312,7 @@ func TestRunDiagnosesHandlerPathParameterMismatch(t *testing.T) {
 		"controller.go": `package pathmismatch
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -355,7 +355,7 @@ func TestRunRetainsConnectWithProjectionDiagnostic(t *testing.T) {
 		"controller.go": `package connectroute
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route { return []web.Route{web.NewRoute(http.MethodConnect, "/tunnel", c.Show)} }
@@ -382,7 +382,7 @@ func TestRunRejectsEquivalentRouteTemplateShapes(t *testing.T) {
 		"controller.go": `package pathshape
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -406,7 +406,7 @@ func TestRunCompositionEntrypointDiagnosticsDistinguishExplicitEmpty(t *testing.
 		writeFixtureFiles(t, root, map[string]string{
 			"go.mod": "module example.com/empty\n\ngo 1.24\n",
 			"app/routes.go": `package app
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideRoutes() []web.RouteGroup { return []web.RouteGroup{} }
 `,
 		})
@@ -442,7 +442,7 @@ func TestRunDiagnosesMissingRouteProviderDeclaration(t *testing.T) {
 		"go.mod": "module example.com/missingprovider\n\ngo 1.24\n",
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	missing "example.com/missingprovider/internal/missing"
 )
 func ProvideRoutes(controller *missing.Controller) []web.RouteGroup {
@@ -501,7 +501,7 @@ func TestRunMatchesGenericProviderReceiverBases(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller[T any] struct{}
 func (c *Controller[T]) Routes() []web.Route { return []web.Route{web.NewRoute(http.MethodGet, "/report", c.Show)} }
@@ -509,7 +509,7 @@ func (c *Controller[T]) Show(ctx web.Context) error { return ctx.NoContent(http.
 `,
 		"app/routes.go": `package app
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/genericprovider/internal/report"
 )
 func ProvideRoutes(controller *report.Controller[string]) []web.RouteGroup {

@@ -8,7 +8,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // BodyDumpHandler receives the request and response payload.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // SecureConfig configures secure response headers.

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // ServerConfig configures an Echo-backed web server.

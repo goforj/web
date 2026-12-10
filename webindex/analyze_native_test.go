@@ -19,7 +19,7 @@ func TestRunAnalyzesNativeWebContext(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type createInput struct { Name string ` + "`json:\"name\"`" + ` }
 type Controller struct{}
@@ -114,7 +114,7 @@ func TestRunRetainsEchoContextCompatibility(t *testing.T) {
 import (
 	"net/http"
 	"github.com/labstack/echo/v5"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -165,7 +165,7 @@ func TestRunRetainsEchoV4ContextCompatibility(t *testing.T) {
 		"internal/legacy/routes.go": `package legacy
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -203,7 +203,7 @@ func TestRunReportsUnresolvedResponseExpressions(t *testing.T) {
 		"internal/dynamic/controller.go": `package dynamic
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -266,7 +266,7 @@ func TestRunResolvesImportedStatusAliasesAndConstantParameterKeys(t *testing.T) 
 		"internal/report/controller.go": `package report
 import (
 	stdhttp "net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -302,7 +302,7 @@ func TestRunRejectsDecoyHTTPStatusQualifier(t *testing.T) {
 		"internal/report/controller.go": `package report
 import (
 	http "example.com/not-net-http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -332,11 +332,11 @@ func TestRunReportsMultipleBindContracts(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/multibind\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/multibind\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"internal/report/controller.go": `package report
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type First struct { Name string ` + "`json:\"name\"`" + ` }
 type Second struct { Count int ` + "`json:\"count\"`" + ` }

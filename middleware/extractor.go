@@ -6,7 +6,7 @@ import (
 	"net/textproto"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 const extractorLimit = 20

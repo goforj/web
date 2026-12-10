@@ -66,7 +66,7 @@ var frameworkLabels = map[string]string{
 }
 
 var dependencyModules = []dependencyModule{
-	{name: "GoForj Web", module: "github.com/goforj/web"},
+	{name: "GoForj Web", module: "goforj.dev/web"},
 	{name: "Echo", module: "github.com/labstack/echo/v5"},
 	{name: "Gin", module: "github.com/gin-gonic/gin"},
 	{name: "Chi", module: "github.com/go-chi/chi/v5"},
@@ -1008,7 +1008,7 @@ func listBenchmarkRuntimePackages(root, goos, goarch string, settings []benchmar
 			}
 			return nil, fmt.Errorf("decode benchmark runtime package: %w", err)
 		}
-		if record.Module == nil || record.Module.Path != "github.com/goforj/web" || record.Dir == "" {
+		if record.Module == nil || record.Module.Path != "goforj.dev/web" || record.Dir == "" {
 			continue
 		}
 		seen[record.Dir] = record

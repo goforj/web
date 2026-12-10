@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 const wwwPrefix = "www."

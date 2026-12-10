@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // PathParams captures named path parameter values for test contexts.

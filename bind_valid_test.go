@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/goforj/validation/input"
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
 )
 
 // TestBindValid exercises the default adapter error renderer and the body limit during reads.

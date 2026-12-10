@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/web/webprometheus"
+	"goforj.dev/web/webprometheus"
 )
 
 func main() {

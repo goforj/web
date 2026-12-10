@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/web/webprometheus"
-	"github.com/goforj/web/webtest"
 	"github.com/prometheus/client_golang/prometheus"
+	"goforj.dev/web/webprometheus"
+	"goforj.dev/web/webtest"
 	"net/http"
 	"net/http/httptest"
 	"strings"

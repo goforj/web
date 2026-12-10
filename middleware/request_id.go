@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // RequestIDConfig configures request id middleware.

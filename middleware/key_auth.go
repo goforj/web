@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // KeyAuthValidator validates an extracted auth key.

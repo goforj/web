@@ -19,7 +19,7 @@ func TestRunIndexesRoutesAndHandlerMetadata(t *testing.T) {
 
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 type Controller struct {}
@@ -46,7 +46,7 @@ func (c *Controller) Hello(ctx web.Context) error {
 }
 `,
 		"internal/router/routes_registry.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 
 func ProvideRoutes() []any {
 	groups := []any{}
@@ -122,7 +122,7 @@ func TestRunSkipsCustomDirs(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -164,7 +164,7 @@ func TestRunMapsRoutesToSpecificGroupsByControllerOwner(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -176,7 +176,7 @@ func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/admin/controller.go": `package admin
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -186,7 +186,7 @@ func (c *Controller) Routes() []any {
 }
 func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/router/routes_registry.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideAppRoutes(
 	helloController *hello.Controller,
 	adminController *admin.Controller,
@@ -250,7 +250,7 @@ func TestRunKeepsGeneratedPublicAndProtectedRouteProvidersDistinct(t *testing.T)
 		"internal/monitoring/controller.go": `package monitoring
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) PublicRoutes() []web.Route {
@@ -268,7 +268,7 @@ func (c *Controller) Internal(ctx any) error { return nil }`,
 		"internal/archive/monitoring/controller.go": `package monitoring
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) PublicRoutes() []web.Route {
@@ -281,7 +281,7 @@ func (s *Service) RequireAuth(next any) any { return next }`,
 		"internal/starterui/controller.go": `package starterui
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -289,10 +289,10 @@ func (c *Controller) Routes() []web.Route {
 }
 func (c *Controller) Home(ctx any) error { return nil }`,
 		"app/routes.go": `package app
-import "github.com/goforj/web"
+import "goforj.dev/web"
 import (
 	"slices"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/test/internal/auth"
 	"example.com/test/internal/monitoring"
 	"example.com/test/internal/starterui"
@@ -377,7 +377,7 @@ func TestRunDiagnosesUnsupportedRouteComposition(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -385,9 +385,9 @@ func (c *Controller) Routes() []web.Route {
 }
 func (c *Controller) Index(ctx any) error { return nil }`,
 		"app/routes.go": `package app
-import "github.com/goforj/web"
+import "goforj.dev/web"
 import (
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	"example.com/test/internal/hello"
 )
 const routePrefix = "/api"
@@ -438,7 +438,7 @@ func TestRunScopesRoutesToCompositionFile(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -450,7 +450,7 @@ func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/reports/controller.go": `package reports
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -462,7 +462,7 @@ func (c *Controller) Index(ctx any) error { return nil }`,
 		"internal/leak/controller.go": `package leak
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -472,14 +472,14 @@ func (c *Controller) Routes() []any {
 }
 func (c *Controller) Index(ctx any) error { return nil }`,
 		"app/routes.go": `package app
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideRoutes(helloController *hello.Controller) []web.RouteGroup {
 	return []web.RouteGroup{
 		web.NewRouteGroup("/api/v1", helloController.Routes()),
 	}
 }`,
 		"app/customer-portal/routes.go": `package customerportal
-import "github.com/goforj/web"
+import "goforj.dev/web"
 import "slices"
 func ProvideRoutes(reportsController *reports.Controller, leakController *leak.Controller, authService *auth.Service) []web.RouteGroup {
 	deadRoutes := slices.Concat(leakController.Routes())
@@ -519,7 +519,7 @@ func TestRunFallsBackToUnprefixedPathWhenGroupMappingMissing(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -529,7 +529,7 @@ func (c *Controller) Routes() []any {
 }
 func (c *Controller) Raw(ctx any) error { return nil }`,
 		"internal/router/routes_registry.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 func ProvideRoutes() []any {
 	groups := []any{}
 	groups = append(groups, web.NewRouteGroup("/api/v1", nil))
@@ -570,10 +570,10 @@ func Ping(ctx any) error { return nil }`,
 		"internal/b/handler.go": `package b
 func Ping(ctx any) error { return nil }`,
 		"internal/router/routes.go": `package router
-import "github.com/goforj/web"
+import "goforj.dev/web"
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 func Routes() []any {
 	return []any{
@@ -616,7 +616,7 @@ func TestRunExtractsStringAndNoContentResponses(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -672,7 +672,7 @@ func TestRunWritesExpectedJSONShape(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -717,7 +717,7 @@ func TestRunExtractsPathParamsFromRouteTemplate(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []any {
@@ -761,7 +761,7 @@ func TestRunExtractsQueryParamsFromNativeQuery(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -805,7 +805,7 @@ func TestRunEmitsDynamicParamDiagnostics(t *testing.T) {
 		"internal/hello/controller.go": `package hello
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {

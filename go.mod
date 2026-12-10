@@ -1,4 +1,4 @@
-module github.com/goforj/web
+module goforj.dev/web
 
 go 1.26.0
 

@@ -182,7 +182,7 @@ func TestRunCachedColdMissUsesFingerprintOverlay(t *testing.T) {
 func TestRunCachedColdMissUsesModuleOverlay(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
-	stableModule := "module example.com/module-snapshot\n\ngo 1.26.0\n\nrequire (\n\texample.com/contracts v0.0.0\n\tgithub.com/goforj/web v0.0.0\n)\n\nreplace example.com/contracts => ./contracts-stable\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n"
+	stableModule := "module example.com/module-snapshot\n\ngo 1.26.0\n\nrequire (\n\texample.com/contracts v0.0.0\n\tgoforj.dev/web v0.0.0\n)\n\nreplace example.com/contracts => ./contracts-stable\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n"
 	transientModule := strings.Replace(stableModule, "./contracts-stable", "./contracts-transient", 1)
 	writeTypedFixtureFiles(t, root, map[string]string{
 		"go.mod":                         stableModule,
@@ -195,7 +195,7 @@ func TestRunCachedColdMissUsesModuleOverlay(t *testing.T) {
 import (
 	"net/http"
 	"example.com/contracts"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 type Controller struct{}
@@ -253,14 +253,14 @@ func TestRunCachedPinsEffectiveGoEnvironment(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/environment-snapshot\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/environment-snapshot\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"handler/handler_special.go": `//go:build special
 
 package handler
 
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 type Controller struct{}
@@ -431,13 +431,13 @@ func TestRunCachedColdMissRejectsTransientNestedModule(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/stable\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/stable\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"handler/handler.go": `package handler
 
 import (
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 type UUID [16]byte
@@ -448,7 +448,7 @@ func (c *Controller) Handle(ctx web.Context) error { return ctx.JSON(200, UUID{}
 	})
 	modulePath := filepath.Join(root, "handler", "go.mod")
 	loader := func(config *packages.Config, patterns ...string) ([]*packages.Package, error) {
-		transient := "module github.com/google/uuid\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n"
+		transient := "module github.com/google/uuid\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n"
 		if err := os.WriteFile(modulePath, []byte(transient), 0o644); err != nil {
 			t.Fatalf("write transient nested module: %v", err)
 		}

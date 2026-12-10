@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // BasicAuthValidator validates a username/password pair.

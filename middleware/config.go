@@ -1,6 +1,6 @@
 package middleware
 
-import "github.com/goforj/web"
+import "goforj.dev/web"
 
 // Skipper skips middleware processing when it returns true.
 type Skipper func(web.Context) bool

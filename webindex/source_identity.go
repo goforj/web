@@ -8,7 +8,7 @@ import (
 )
 
 // webFrameworkImportPath anchors constructor and context recognition to the real framework package instead of source aliases.
-const webFrameworkImportPath = "github.com/goforj/web"
+const webFrameworkImportPath = "goforj.dev/web"
 
 // standardHTTPMethods maps standard-library selector names to canonical wire values without evaluating arbitrary expressions.
 var standardHTTPMethods = map[string]string{

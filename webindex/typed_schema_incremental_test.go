@@ -144,10 +144,10 @@ func TestTypedSchemaIncrementalStateRestoresLiteralSchemas(t *testing.T) {
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/incrementalliterals\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/incrementalliterals\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"handler.go": `package handler
 
-import "github.com/goforj/web"
+import "goforj.dev/web"
 
 func Handle(ctx web.Context) error {
 	return ctx.JSON(200, map[string]any{
@@ -228,7 +228,7 @@ func TestTypedSchemaIncrementalStateFallsBackOnUntrustedInputs(t *testing.T) {
 				if err != nil {
 					t.Fatalf("read handler for import mutation: %v", err)
 				}
-				changed := strings.Replace(string(contents), `import "github.com/goforj/web"`, "import (\n\t\"fmt\"\n\t\"github.com/goforj/web\"\n)\n\nvar _ = fmt.Sprintf", 1)
+				changed := strings.Replace(string(contents), `import "goforj.dev/web"`, "import (\n\t\"fmt\"\n\t\"goforj.dev/web\"\n)\n\nvar _ = fmt.Sprintf", 1)
 				if err := os.WriteFile(handlers[0], []byte(changed), 0o644); err != nil {
 					t.Fatalf("change handler imports: %v", err)
 				}
@@ -759,10 +759,10 @@ func TestTypedSchemaIncrementalStateFallsBackAcrossUnselectedDependent(t *testin
 	root := t.TempDir()
 	webRoot := typedFixtureWebRoot(t)
 	writeTypedFixtureFiles(t, root, map[string]string{
-		"go.mod": "module example.com/transitive\n\ngo 1.26.0\n\nrequire github.com/goforj/web v0.0.0\nreplace github.com/goforj/web => " + filepath.ToSlash(webRoot) + "\n",
+		"go.mod": "module example.com/transitive\n\ngo 1.26.0\n\nrequire goforj.dev/web v0.0.0\nreplace goforj.dev/web => " + filepath.ToSlash(webRoot) + "\n",
 		"a/handler.go": `package a
 
-import "github.com/goforj/web"
+import "goforj.dev/web"
 
 const N = 1
 type Direct [N]string
@@ -778,7 +778,7 @@ type Payload [a.N]string
 
 import (
 	"example.com/transitive/mid"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 func Handle(ctx web.Context) error { return ctx.JSON(200, mid.Payload{}) }

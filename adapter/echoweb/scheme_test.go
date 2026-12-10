@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/middleware"
 	"github.com/labstack/echo/v5"
 )
 

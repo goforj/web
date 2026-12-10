@@ -3,7 +3,7 @@ package middleware
 import (
 	"strings"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // TrailingSlashConfig configures slash middleware.

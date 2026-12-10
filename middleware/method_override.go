@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 
 // MethodOverrideGetter gets an override method from the request.

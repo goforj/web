@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pkg.go.dev/github.com/goforj/web"><img src="https://pkg.go.dev/badge/github.com/goforj/web.svg" alt="Go Reference"></a>
+  <a href="https://pkg.go.dev/goforj.dev/web"><img src="https://pkg.go.dev/badge/goforj.dev/web.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/goforj/web/actions/workflows/ci.yml"><img src="https://github.com/goforj/web/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://go.dev"><img src="https://img.shields.io/badge/go-1.26%2B-blue?logo=go" alt="Go 1.26 or newer"></a>
@@ -37,7 +37,7 @@ Write handlers with a small, consistent API. Use Echo directly when you need mor
 Requires Go 1.26 or newer.
 
 ```sh
-go get github.com/goforj/web
+go get goforj.dev/web
 ```
 
 ## Quick start
@@ -50,9 +50,9 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/middleware"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
+	"goforj.dev/web/middleware"
 )
 
 // main serves the application over HTTP.
@@ -107,12 +107,12 @@ The quick start owns the `http.Server` directly to keep the first example small.
 
 | Package | Purpose |
 | --- | --- |
-| [`web`](https://pkg.go.dev/github.com/goforj/web) | Handler, context, router, route declaration, WebSocket, and route-reporting contracts. |
-| [`adapter/echoweb`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb) | Echo adapter, native escape hatches, and server lifecycle. |
-| [`middleware`](https://pkg.go.dev/github.com/goforj/web/middleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
-| [`webprometheus`](https://pkg.go.dev/github.com/goforj/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
-| [`webindex`](https://pkg.go.dev/github.com/goforj/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
-| [`webtest`](https://pkg.go.dev/github.com/goforj/web/webtest) | Isolated handler tests and OpenAPI response checks. |
+| [`web`](https://pkg.go.dev/goforj.dev/web) | Handler, context, router, route declaration, WebSocket, and route-reporting contracts. |
+| [`adapter/echoweb`](https://pkg.go.dev/goforj.dev/web/adapter/echoweb) | Echo adapter, native escape hatches, and server lifecycle. |
+| [`middleware`](https://pkg.go.dev/goforj.dev/web/middleware) | Authentication, security, routing, payload, compression, timeout, proxy, and rate-limit middleware. |
+| [`webprometheus`](https://pkg.go.dev/goforj.dev/web/webprometheus) | HTTP metrics middleware, scrape handlers, and Pushgateway support. |
+| [`webindex`](https://pkg.go.dev/goforj.dev/web/webindex) | Source-aware route manifests, diagnostics, schemas, and OpenAPI documents. |
+| [`webtest`](https://pkg.go.dev/goforj.dev/web/webtest) | Isolated handler tests and OpenAPI response checks. |
 
 ## Common workflows
 
@@ -296,7 +296,7 @@ router.GETWS("/ws", func(c web.Context, conn web.WebSocketConn) error {
 
 ## Echo escape hatches
 
-Use [`echoweb.Wrap`](https://pkg.go.dev/github.com/goforj/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
+Use [`echoweb.Wrap`](https://pkg.go.dev/goforj.dev/web/adapter/echoweb#Wrap) to adapt an existing Echo engine. `Adapter.Echo`, `echoweb.UnwrapContext`, and `Context.Native` provide access to Echo's native APIs for integrations.
 
 If an application only needs Echo and benefits from its full native API everywhere, using Echo directly is reasonable. `web` earns its place when the smaller handler contract, route declarations, shared middleware surface, testing helpers, metrics, or source-aware indexing are useful application boundaries.
 

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/goforj/web"
+	"goforj.dev/web"
 	echo "github.com/labstack/echo/v5"
 )
 

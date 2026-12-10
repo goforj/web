@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
-	"github.com/goforj/web/webtest"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
+	"goforj.dev/web/webtest"
 	"github.com/prometheus/client_golang/prometheus"
 )
 

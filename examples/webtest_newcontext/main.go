@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/web/webtest"
+	"goforj.dev/web/webtest"
 	"net/http"
 	"net/http/httptest"
 )

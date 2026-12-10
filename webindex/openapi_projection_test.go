@@ -376,7 +376,7 @@ func TestRunProjectsHandlerDocumentationAndInfoOptions(t *testing.T) {
 		"internal/health/controller.go": `package health
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {
@@ -431,7 +431,7 @@ func TestRunDoesNotPublishWhenOpenAPIOptionsAreInvalid(t *testing.T) {
 		"internal/health/controller.go": `package health
 import (
 	"net/http"
-	"github.com/goforj/web"
+	"goforj.dev/web"
 )
 type Controller struct{}
 func (c *Controller) Routes() []web.Route {

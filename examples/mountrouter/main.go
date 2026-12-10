@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/web"
-	"github.com/goforj/web/adapter/echoweb"
+	"goforj.dev/web"
+	"goforj.dev/web/adapter/echoweb"
 )
 
 func main() {

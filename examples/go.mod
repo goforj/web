@@ -1,9 +1,9 @@
-module github.com/goforj/web/examples
+module goforj.dev/web/examples
 
 go 1.26.0
 
 require (
-	github.com/goforj/web v0.0.0
+	goforj.dev/web v0.0.0
 	github.com/prometheus/client_golang v1.25.0
 	golang.org/x/time v0.16.0
 )
@@ -34,4 +34,4 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace github.com/goforj/web => ./..
+replace goforj.dev/web => ./..
