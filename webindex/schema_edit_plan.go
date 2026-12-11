@@ -56,10 +56,7 @@ func (loc componentLocation) patch(data, old, next []byte) ([]byte, bool) {
 	if unchanged > indexCacheMaximumSize || len(next) > indexCacheMaximumSize-unchanged {
 		return nil, false
 	}
-	patched := make([]byte, 0, unchanged+len(next))
-	patched = append(patched, data[:start]...)
-	patched = append(patched, next...)
-	return append(patched, data[end:]...), true
+	return bytes.Join([][]byte{data[:start], next, data[end:]}, nil), true
 }
 
 // captureSchemaEdits checks use sites before a process may reuse contracts across a shared tag edit.
