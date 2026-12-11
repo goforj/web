@@ -26,10 +26,10 @@ func TestArtifactPublicationLockAllowsEmptySets(t *testing.T) {
 func TestJoinArtifactLockErrorsPreservesCleanupFailures(t *testing.T) {
 	cause := errors.New("acquire failed")
 	cleanup := errors.New("cleanup failed")
-	if got := joinArtifactLockErrors(cause, nil); got != cause {
+	if got := joinArtifactErrors(cause, nil); got != cause {
 		t.Fatalf("single lock error = %v, want original cause", got)
 	}
-	joined := joinArtifactLockErrors(cause, cleanup)
+	joined := joinArtifactErrors(cause, cleanup)
 	if !errors.Is(joined, cause) || !errors.Is(joined, cleanup) {
 		t.Fatalf("joined lock error = %v", joined)
 	}

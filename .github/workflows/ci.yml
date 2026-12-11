@@ -88,6 +88,9 @@ jobs:
             )
           done
 
+      - name: Check incremental indexing against a full build on the same runner
+        run: make bench-index WEBINDEX_P95=
+
       - name: Verify benchmark rendering matches the committed snapshot
         run: |
           make bench-svg-verify

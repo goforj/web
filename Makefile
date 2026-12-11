@@ -8,6 +8,11 @@ help: ##@other Show this help.
 bench: ##@benchmarks Benchmark the Echo adapter.
 	go test ./adapter/echoweb -run '^$$' -bench 'Benchmark(Echo|Web)(PlainText|ParamsJSON|MiddlewareChain|MiddlewareChainSingleUse|GroupAndRouteMiddleware|Compress|BodyDump|WebSocketJSON|WebSocketJSONPersistent)$$' -benchmem
 
+WEBINDEX_P95 ?= 50ms
+.PHONY: bench-index
+bench-index: ##@benchmarks Check 5,000-route cached builds against the full index and a 50 ms p95 budget.
+	GOWORK=off WEBINDEX_P95="$(WEBINDEX_P95)" go test ./webindex -run '^$$' -bench '^BenchmarkCachedBuild5000Routes$$' -benchtime=40x -benchmem -count=1
+
 bench-frameworks: ##@benchmarks Benchmark supported HTTP frameworks.
 	cd docs && GOWORK=off go test ./bench -run '^$$' -bench '^BenchmarkHTTPStacks$$' -benchmem -count=1 -cpu=1
 

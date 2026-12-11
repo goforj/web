@@ -25,8 +25,9 @@ type jsonArtifact struct {
 
 // encodedJSONArtifact carries deterministic bytes into the shared publication transaction.
 type encodedJSONArtifact struct {
-	path string
-	data []byte
+	encode func() ([]byte, error)
+	path   string
+	data   []byte
 }
 
 // preparedJSONArtifact retains enough prior state to restore an all-or-nothing publication attempt.
@@ -116,7 +117,7 @@ func publishJSONFromSnapshots(ctx context.Context, encoded []encodedJSONArtifact
 	var batch *candidateSyncGroup
 	if prior != nil {
 		batch = &candidateSyncGroup{}
-		defer func() { err = errors.Join(err, batch.close()) }()
+		defer func() { err = joinArtifactErrors(err, batch.close()) }()
 	}
 	prepared := make([]preparedJSONArtifact, len(encoded))
 	defer cleanupPreparedJSONArtifacts(prepared)
@@ -128,6 +129,12 @@ func publishJSONFromSnapshots(ctx context.Context, encoded []encodedJSONArtifact
 				preparationErrors[i] = err
 				return
 			}
+			if artifact.encode != nil {
+				artifact.data, preparationErrors[i] = artifact.encode()
+				if preparationErrors[i] != nil {
+					return
+				}
+			}
 			if i < len(prior) && prior[i] != nil {
 				prepared[i], preparationErrors[i] = stageJSONArtifact(artifact, prior[i], true, batch)
 			} else {
@@ -136,10 +143,8 @@ func publishJSONFromSnapshots(ctx context.Context, encoded []encodedJSONArtifact
 		})
 	}
 	workers.Wait()
-	for _, err := range preparationErrors {
-		if err != nil {
-			return false, err
-		}
+	if err := joinArtifactErrors(preparationErrors...); err != nil {
+		return false, err
 	}
 	if err := ctx.Err(); err != nil {
 		return false, err
@@ -195,9 +200,9 @@ func verifyDurableCandidates(ctx context.Context, flush func() error, validate f
 	err := validate(ctx)
 	select {
 	case flushErr := <-flushed:
-		return errors.Join(err, flushErr)
+		return joinArtifactErrors(err, flushErr)
 	default:
-		if err = errors.Join(err, <-flushed); err != nil {
+		if err = joinArtifactErrors(err, <-flushed); err != nil {
 			return err
 		}
 		return validate(ctx)

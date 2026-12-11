@@ -85,9 +85,12 @@ func benchmark5000RouteRefresh(b *testing.B, persisted bool) {
 				return result
 			}
 			var oracle [2][3][sha256.Size]byte
+			var fullIndex [2]time.Duration
 			for i, data := range contents {
 				write(data)
+				start := time.Now()
 				m, err := Run(b.Context(), opts)
+				fullIndex[i] = time.Since(start)
 				if err != nil || len(m.Operations) != 5000 || len(m.Schemas) != 501 || len(m.Diagnostics) != 0 {
 					b.Fatalf("full index returned %d routes, %d schemas, %d diagnostics, %v", len(m.Operations), len(m.Schemas), len(m.Diagnostics), err)
 				}
@@ -99,11 +102,12 @@ func benchmark5000RouteRefresh(b *testing.B, persisted bool) {
 				mode, _, err := session.refresh(b.Context(), opts)
 				return mode, err
 			}
+			var cache BuildCache
 			if persisted {
 				dir := b.TempDir()
-				files := BuildCache{AnalysisPath: filepath.Join(dir, "analysis"), EditsPath: filepath.Join(dir, "edits"), EmbedCandidate: filepath.Join(dir, "embed.json")}
+				cache = BuildCache{AnalysisPath: filepath.Join(dir, "analysis"), EditsPath: filepath.Join(dir, "edits"), EmbedCandidate: filepath.Join(dir, "embed.json")}
 				refresh = func() (string, error) {
-					result, err := RunCachedBuild(b.Context(), opts, files)
+					result, err := RunCachedBuild(b.Context(), opts, cache)
 					if err != nil || result.verified[0] == nil {
 						return "full", err
 					}
@@ -116,22 +120,36 @@ func benchmark5000RouteRefresh(b *testing.B, persisted bool) {
 			if _, err := refresh(); err != nil {
 				b.Fatal(err)
 			}
+			if persisted && scenario.kind == "unchanged" {
+				checkUnchangedArtifacts(b, opts.OutPath, opts.DiagnosticsPath, opts.OpenAPIPath, cache.AnalysisPath, cache.EditsPath)
+			}
+			durations := make([]time.Duration, b.N)
 			b.ResetTimer()
+			b.StopTimer()
 			for i := range b.N {
-				b.StopTimer()
 				n := 1 - i%2
 				if !bytes.Equal(contents[0], contents[1]) {
 					write(contents[n])
 				}
 				b.StartTimer()
+				start := time.Now()
 				mode, err := refresh()
+				durations[i] = time.Since(start)
 				b.StopTimer()
 				if err != nil || mode != scenario.kind || digest() != oracle[n] {
 					b.Fatalf("refresh used %q, expected %q and full-index artifacts: %v", mode, scenario.kind, err)
 				}
-				b.StartTimer()
+				if persisted && mode != "unchanged" {
+					embed, err := os.ReadFile(cache.EmbedCandidate)
+					if err != nil || sha256.Sum256(embed) != oracle[n][2] {
+						b.Fatalf("compiler input differs from full OpenAPI output on iteration %d: %v", i, err)
+					}
+				}
 			}
-			b.StopTimer()
+			p95 := reportRefreshLatency(b, durations)
+			if persisted && b.N >= 20 {
+				checkCachedBuildLatency(b, p95, min(fullIndex[0], fullIndex[1]))
+			}
 		})
 	}
 }
@@ -184,7 +202,49 @@ func BenchmarkSessionRepresentativeContractEdit(b *testing.B) {
 			b.Fatalf("edit %d differs from full index", i)
 		}
 	}
+	reportRefreshLatency(b, durations)
+}
+
+// checkUnchangedArtifacts catches redundant replacements even when the output bytes are identical.
+func checkUnchangedArtifacts(b *testing.B, paths ...string) {
+	b.Helper()
+	for _, path := range paths {
+		before, err := os.Stat(path)
+		if err != nil {
+			b.Fatal(err)
+		}
+		b.Cleanup(func() {
+			after, err := os.Stat(path)
+			if err != nil || !os.SameFile(before, after) || !before.ModTime().Equal(after.ModTime()) {
+				b.Errorf("unchanged build rewrote or removed %s", path)
+			}
+		})
+	}
+}
+
+// reportRefreshLatency keeps fixture edits and correctness checks outside the measured refresh.
+func reportRefreshLatency(b *testing.B, durations []time.Duration) time.Duration {
 	slices.Sort(durations)
-	b.ReportMetric(float64(durations[(len(durations)*95-1)/100])/float64(time.Millisecond), "ms/p95")
+	p95 := durations[(len(durations)*95-1)/100]
+	b.ReportMetric(float64(p95)/float64(time.Millisecond), "ms/p95")
 	b.ReportMetric(float64(durations[len(durations)-1])/float64(time.Millisecond), "ms/max")
+	return p95
+}
+
+// checkCachedBuildLatency compares against the same runner's full index on shared CI hardware.
+// Local maintainers can also enforce an absolute budget on a quiet machine.
+func checkCachedBuildLatency(b *testing.B, p95, full time.Duration) {
+	b.Helper()
+	b.ReportMetric(float64(full)/float64(time.Millisecond), "ms/full")
+	budget := full / 10
+	if value := os.Getenv("WEBINDEX_P95"); value != "" {
+		limit, err := time.ParseDuration(value)
+		if err != nil || limit <= 0 {
+			b.Fatalf("WEBINDEX_P95 must be a positive duration, got %q", value)
+		}
+		budget = min(budget, limit)
+	}
+	if p95 >= budget {
+		b.Fatalf("cached build p95 %s exceeds budget of %s over %d samples (full index %s)", p95, budget, b.N, full)
+	}
 }
