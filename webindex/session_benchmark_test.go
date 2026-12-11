@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // BenchmarkSession5000Routes measures the complete resident Web refresh and checks each generation against the full index.
@@ -104,4 +106,57 @@ func BenchmarkSession5000Routes(b *testing.B) {
 			b.StopTimer()
 		})
 	}
+}
+
+// BenchmarkSessionRepresentativeContractEdit verifies each measured edit against a full run after collecting the warm timings.
+func BenchmarkSessionRepresentativeContractEdit(b *testing.B) {
+	fixture := writeRepresentativeScaleFixture(b)
+	opts := fixture.options()
+	var session Session
+	if _, err := session.Refresh(b.Context(), opts); err != nil {
+		b.Fatal(err)
+	}
+	digest := func(options IndexOptions) (result [3][sha256.Size]byte) {
+		b.Helper()
+		for i, path := range []string{options.OutPath, options.OpenAPIPath, options.DiagnosticsPath} {
+			data, err := os.ReadFile(path)
+			if err != nil {
+				b.Fatal(err)
+			}
+			result[i] = sha256.Sum256(data)
+		}
+		return result
+	}
+	edit := func(i int) {
+		b.Helper()
+		writeRepresentativeScaleTraceField(b, fixture.mutableContract, 0, fmt.Sprintf("trace_%d", i))
+	}
+	durations := make([]time.Duration, b.N)
+	artifacts := make([][3][sha256.Size]byte, b.N)
+	b.ResetTimer()
+	b.StopTimer()
+	for i := range b.N {
+		edit(i)
+		b.StartTimer()
+		start := time.Now()
+		_, err := session.Refresh(b.Context(), opts, fixture.mutableContract)
+		durations[i] = time.Since(start)
+		b.StopTimer()
+		if err != nil {
+			b.Fatal(err)
+		}
+		artifacts[i] = digest(opts)
+	}
+	for i, expected := range artifacts {
+		edit(i)
+		if _, err := Run(b.Context(), opts); err != nil {
+			b.Fatal(err)
+		}
+		if digest(opts) != expected {
+			b.Fatalf("edit %d differs from full index", i)
+		}
+	}
+	slices.Sort(durations)
+	b.ReportMetric(float64(durations[(len(durations)*95-1)/100])/float64(time.Millisecond), "ms/p95")
+	b.ReportMetric(float64(durations[len(durations)-1])/float64(time.Millisecond), "ms/max")
 }

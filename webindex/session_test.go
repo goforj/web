@@ -145,3 +145,63 @@ func (c *Controller) Four(ctx web.Context) error {return ctx.JSON(200,Shadow{})}
 		t.Fatalf("canceled refresh = %v", err)
 	}
 }
+
+// TestSessionRechecksLocalContractEdits verifies that incomplete watcher events cannot hide invalid Go source.
+func TestSessionRechecksLocalContractEdits(t *testing.T) {
+	fixture := writeRepresentativeScaleFixture(t)
+	options := fixture.cachedOptions()
+	oracle := options
+	directory := t.TempDir()
+	oracle.OutPath = filepath.Join(directory, "manifest.json")
+	oracle.DiagnosticsPath = filepath.Join(directory, "diagnostics.json")
+	oracle.OpenAPIPath = filepath.Join(directory, "openapi.json")
+	var session Session
+	check := func(want string, invalid bool, hints ...string) {
+		t.Helper()
+		mode, _, err := session.refresh(t.Context(), options, hints...)
+		_, expected := Run(t.Context(), oracle)
+		if mode != want || (err != nil) != invalid || (expected != nil) != invalid {
+			t.Fatalf("refresh returned %q, %v; full index returned %v", mode, err, expected)
+		}
+		if invalid && err.Error() != expected.Error() {
+			t.Fatalf("refresh: %v; full index: %v", err, expected)
+		}
+		for _, paths := range [][2]string{{options.OutPath, oracle.OutPath}, {options.DiagnosticsPath, oracle.DiagnosticsPath}, {options.OpenAPIPath, oracle.OpenAPIPath}} {
+			got, e := os.ReadFile(paths[0])
+			if e != nil {
+				t.Fatal(e)
+			}
+			want, e := os.ReadFile(paths[1])
+			if e != nil {
+				t.Fatal(e)
+			}
+			if !bytes.Equal(got, want) {
+				t.Fatalf("refresh differs from full index for %s", paths[0])
+			}
+		}
+	}
+	check("full", false)
+	rel, err := filepath.Rel(fixture.root, fixture.mutableContract)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeRepresentativeScaleContract(t, fixture.mutableContract, 0, 1)
+	check("schema", false, rel)
+	writeRepresentativeScaleContract(t, fixture.mutableContract, 0, 2)
+	check("schema", false, "unreported.go")
+	// Go checks every file of the handler's package, including files absent from the event batch.
+	handler := filepath.Join(filepath.Dir(fixture.mutableContract), "handler_00.go")
+	source, err := os.ReadFile(handler)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(handler, append(source, []byte("\nvar _ = missingContractSymbol\n")...), 0644); err != nil {
+		t.Fatal(err)
+	}
+	writeRepresentativeScaleContract(t, fixture.mutableContract, 0, 3)
+	check("full", true, rel)
+	if err = os.WriteFile(handler, source, 0644); err != nil {
+		t.Fatal(err)
+	}
+	check("schema", false, rel)
+}

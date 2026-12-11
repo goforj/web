@@ -1108,6 +1108,7 @@ func indexCacheInputHashes(ctx context.Context, root string, options IndexOption
 
 // indexCacheScanHints retains checked source metadata and an optional environment prediction for a resident refresh.
 type indexCacheScanHints struct {
+	changed     map[string]bool
 	files       []indexCacheFileDigest
 	environment map[string]string
 }
@@ -1223,7 +1224,7 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 			}
 			return indexCacheInputIdentities{}, false, nil
 		}
-		fileDigests, err := readIndexCacheFileDigests(ctx, paths, byPath)
+		fileDigests, err := readIndexCacheFileDigests(ctx, paths, byPath, hints.changed)
 		if err != nil {
 			if contextErr := ctx.Err(); contextErr != nil {
 				return indexCacheInputIdentities{}, false, contextErr
@@ -1446,8 +1447,7 @@ func indexCacheSourceExtension(extension string) bool {
 }
 
 // readIndexCacheFileDigests reuses the immutable parsed header for files whose current contents match the previous capture.
-func readIndexCacheFileDigests(ctx context.Context, paths []string, previous map[string]indexCacheFileDigest) ([]indexCacheFileDigest, error) {
-
+func readIndexCacheFileDigests(ctx context.Context, paths []string, previous map[string]indexCacheFileDigest, changed map[string]bool) ([]indexCacheFileDigest, error) {
 	digests := make([]indexCacheFileDigest, len(paths))
 	workerCount := min(runtime.GOMAXPROCS(0), 4, len(paths))
 	if workerCount == 0 {
@@ -1485,6 +1485,12 @@ func readIndexCacheFileDigests(ctx context.Context, paths []string, previous map
 	for index := range paths {
 		if ctx.Err() != nil {
 			break
+		}
+		if changed != nil && !changed[paths[index]] {
+			if old, ok := previous[paths[index]]; ok {
+				digests[index] = old
+				continue
+			}
 		}
 		jobs <- index
 	}

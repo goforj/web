@@ -175,26 +175,32 @@ func simpleJSONName(raw []byte) string {
 	return name
 }
 
-// directSchemaConsumers rejects transitive import chains or multiple versions which require a complete dependency reload.
-func directSchemaConsumers(loaded []*packages.Package, path string) (*types.Package, []*packages.Package, bool) {
+// schemaPackageDependency memoizes the import closure shared by all selected handler packages.
+func schemaPackageDependency(path string) func(*types.Package) bool {
 	memo := map[*types.Package]bool{}
 	var depends func(*types.Package) bool
-	depends = func(p *types.Package) bool {
-		if p.Path() == path {
+	depends = func(pkg *types.Package) bool {
+		if pkg.Path() == path {
 			return true
 		}
-		if known, ok := memo[p]; ok {
-			return known
+		if found, ok := memo[pkg]; ok {
+			return found
 		}
-		for _, imp := range p.Imports() {
+		for _, imp := range pkg.Imports() {
 			if depends(imp) {
-				memo[p] = true
+				memo[pkg] = true
 				return true
 			}
 		}
-		memo[p] = false
+		memo[pkg] = false
 		return false
 	}
+	return depends
+}
+
+// directSchemaConsumers rejects transitive import chains or multiple versions which require a complete dependency reload.
+func directSchemaConsumers(loaded []*packages.Package, path string) (*types.Package, []*packages.Package, bool) {
+	depends := schemaPackageDependency(path)
 	var original *types.Package
 	var consumers []*packages.Package
 	for _, pkg := range loaded {
@@ -325,8 +331,11 @@ func (g *sessionGeneration) schemaRegistry(root string) *typedSchemaRegistry {
 }
 
 // verifySharedContracts checks the importers and their reachable schemas before a tentative field rename becomes visible.
-func (g *sessionGeneration) verifySharedContracts(ctx context.Context, root, path, version string, checked *types.Package, consumers []*packages.Package, expected Schema) bool {
-	roots, ok := g.shared.recheckSchemaConsumers(ctx, consumers, checked, version)
+func (g *sessionGeneration) verifySharedContracts(ctx context.Context, root, path, version string, checked *types.Package, consumers []*packages.Package, expected Schema, roots []types.Type) bool {
+	ok := true
+	if len(consumers) > 0 {
+		roots, ok = g.shared.recheckSchemaConsumers(ctx, consumers, checked, version)
+	}
 	if !ok || ctx.Err() != nil {
 		return false
 	}
@@ -375,18 +384,29 @@ func (g *sessionGeneration) updateShared(ctx context.Context, cache *indexCacheS
 		if f.path == path {
 			continue
 		}
-		if g.shared.sources[f.path] != f.sum || (strings.HasSuffix(f.path, ".go") && filepath.Dir(f.path) == filepath.Dir(path)) {
+		if g.shared.sources[f.path] != f.sum {
 			return false, nil
 		}
 	}
-	original, consumers, ok := directSchemaConsumers(g.shared.packages, pkgPath)
-	if !ok {
-		return false, nil
-	}
 	version := cacheGoVersion(cache, cache.root)
-	checked, err := checkSchemaPackage(fs, []*ast.File{file}, original, nil, consumers[0].TypesSizes, version, nil)
-	if err != nil {
-		return false, nil
+	original, consumers, external := directSchemaConsumers(g.shared.packages, pkgPath)
+	var checked *types.Package
+	var localRoots []types.Type
+	if external {
+		for _, f := range inputs.packageFiles {
+			if f.path != path && strings.HasSuffix(f.path, ".go") && filepath.Dir(f.path) == filepath.Dir(path) {
+				return false, nil
+			}
+		}
+		checked, err = checkSchemaPackage(fs, []*ast.File{file}, original, nil, consumers[0].TypesSizes, version, nil)
+		if err != nil {
+			return false, nil
+		}
+	} else {
+		checked, localRoots, ok = g.localSchemaPackage(path, pkgPath, version, data)
+		if !ok {
+			return false, nil
+		}
 	}
 	registry := g.schemaRegistry(cache.root)
 	object := checked.Scope().Lookup(name)
@@ -412,7 +432,7 @@ func (g *sessionGeneration) updateShared(ctx context.Context, cache *indexCacheS
 	var valid bool
 	go func() {
 		defer close(ready)
-		valid = g.verifySharedContracts(proofContext, cache.root, path, version, checked, consumers, next)
+		valid = g.verifySharedContracts(proofContext, cache.root, path, version, checked, consumers, next, localRoots)
 	}()
 	defer func() { cancel(); <-ready }()
 	manifest, ok := replaceArtifactObject(g.artifacts[0].data, prior, next, "    ")
@@ -514,4 +534,73 @@ func replaceSchemaMember(data []byte, name string, old, next any) ([]byte, bool)
 		return nil, false
 	}
 	return bytes.Replace(data, a, b, 1), true
+}
+
+// localSchemaPackage rechecks the handler package when a tag belongs to its own model file.
+// Importers outside that package need an independent check and therefore use full analysis.
+func (g *sessionGeneration) localSchemaPackage(path, pkgPath, version string, data []byte) (*types.Package, []types.Type, bool) {
+	var target *packages.Package
+	importsTarget := schemaPackageDependency(pkgPath)
+	for _, p := range g.shared.packages {
+		if p.PkgPath == pkgPath {
+			if target != nil {
+				return nil, nil, false
+			}
+			target = p
+		} else if importsTarget(p.Types) {
+			return nil, nil, false
+		}
+	}
+	if target == nil {
+		return nil, nil, false
+	}
+	files := append([]*ast.File(nil), target.Syntax...)
+	fs := token.NewFileSet()
+	for _, file := range files {
+		fs.AddExistingFiles(target.Fset.File(file.Pos()))
+	}
+	found := false
+	for i, f := range files {
+		if fs.PositionFor(f.Pos(), false).Filename == path {
+			if found {
+				return nil, nil, false
+			}
+			found = true
+			for _, expr := range g.shared.roots[target] {
+				if expr.Pos() >= f.Pos() && expr.End() <= f.End() {
+					return nil, nil, false
+				}
+			}
+			var err error
+			files[i], err = parser.ParseFile(fs, path, data, parser.ParseComments|parser.SkipObjectResolution)
+			if err != nil {
+				return nil, nil, false
+			}
+		}
+	}
+	if !found {
+		return nil, nil, false
+	}
+	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
+	checked, err := checkSchemaPackage(fs, files, target.Types, nil, target.TypesSizes, version, info)
+	if err != nil {
+		return nil, nil, false
+	}
+	roots := map[*types.Named]bool{}
+	for _, expr := range g.shared.roots[target] {
+		before, ok := target.TypesInfo.TypeOf(expr).(*types.Named)
+		if !ok {
+			return nil, nil, false
+		}
+		after, ok := info.TypeOf(expr).(*types.Named)
+		if !ok || before.TypeArgs().Len() != 0 || after.TypeArgs().Len() != 0 || before.Obj().Pkg() != target.Types || after.Obj().Pkg() != checked || before.Obj().Parent() != target.Types.Scope() || after.Obj().Parent() != checked.Scope() || before.Obj().Name() != after.Obj().Name() {
+			return nil, nil, false
+		}
+		roots[after] = true
+	}
+	var result []types.Type
+	for typ := range roots {
+		result = append(result, typ)
+	}
+	return checked, result, true
 }

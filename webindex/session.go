@@ -40,27 +40,28 @@ type Summary struct {
 }
 
 // Refresh updates the requested artifacts and returns contract counts, including available counts on a diagnostics error.
-// It accepts fresh staging paths on each call.
-func (s *Session) Refresh(ctx context.Context, opts IndexOptions) (Summary, error) {
+// It accepts fresh staging paths on each call. Optional changed file paths (absolute or relative to Root)
+// let a watcher start work early. A full content check before publication detects missed events.
+func (s *Session) Refresh(ctx context.Context, opts IndexOptions, changedFiles ...string) (Summary, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	_, manifest, err := s.refresh(ctx, opts)
+	_, manifest, err := s.refresh(ctx, opts, changedFiles...)
 	return Summary{Operations: len(manifest.Operations), Schemas: len(manifest.Schemas), Diagnostics: len(manifest.Diagnostics)}, err
 }
 
 // refresh distinguishes a reused contract from a full analysis for parity tests and benchmarks.
-func (s *Session) refresh(ctx context.Context, opts IndexOptions) (string, Manifest, error) {
+func (s *Session) refresh(ctx context.Context, opts IndexOptions, changedFiles ...string) (string, Manifest, error) {
 	if previous := s.previous; previous != nil {
-		kind, manifest, err := s.refreshWithEnvironment(ctx, opts, previous.inputs.goEnvironment)
+		kind, manifest, err := s.refreshWithEnvironment(ctx, opts, previous.inputs.goEnvironment, changedFiles)
 		if err != errIndexCacheInputsChanged {
 			return kind, manifest, err
 		}
 	}
-	return s.refreshWithEnvironment(ctx, opts, nil)
+	return s.refreshWithEnvironment(ctx, opts, nil, nil)
 }
 
 // refreshWithEnvironment can start an edit against the last verified toolchain settings. The locked publisher checks the current settings before making any output visible.
-func (s *Session) refreshWithEnvironment(ctx context.Context, opts IndexOptions, predicted map[string]string) (string, Manifest, error) {
+func (s *Session) refreshWithEnvironment(ctx context.Context, opts IndexOptions, predicted map[string]string, changedFiles []string) (string, Manifest, error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -83,7 +84,17 @@ func (s *Session) refreshWithEnvironment(ctx context.Context, opts IndexOptions,
 	if s.previous != nil {
 		prior = s.previous.inputs.packageFiles
 	}
-	inputs, covered, err := indexCacheInputHashesWithPrevious(ctx, root, opts, indexCacheScanHints{files: prior, environment: predicted})
+	hints := indexCacheScanHints{files: prior, environment: predicted}
+	if len(changedFiles) > 0 {
+		hints.changed = make(map[string]bool, len(changedFiles))
+		for _, path := range changedFiles {
+			if !filepath.IsAbs(path) {
+				path = filepath.Join(root, path)
+			}
+			hints.changed[filepath.Clean(path)] = true
+		}
+	}
+	inputs, covered, err := indexCacheInputHashesWithPrevious(ctx, root, opts, hints)
 	if err != nil {
 		return "", Manifest{}, err
 	}
