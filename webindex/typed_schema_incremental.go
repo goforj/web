@@ -96,6 +96,7 @@ type typedSchemaIncrementalConstantState struct {
 
 // typedSchemaIncrementalRequest supplies current syntax and the dependency identity validated by the enclosing cache.
 type typedSchemaIncrementalRequest struct {
+	RetainScopes        bool
 	Root                string
 	DependencyIdentity  string
 	BuildTags           []string
@@ -116,6 +117,7 @@ type typedSchemaModuleSnapshot struct {
 
 // typedSchemaIncrementalResult reports both the registry and refreshed cache state for instrumentation and persistence.
 type typedSchemaIncrementalResult struct {
+	ScopePackages    []*packages.Package
 	Registry         *typedSchemaRegistry
 	State            *typedSchemaIncrementalState
 	CheckedPackages  []string
@@ -298,7 +300,8 @@ func loadTypedSchemaRegistryIncremental(ctx context.Context, request typedSchema
 			return typedSchemaIncrementalResult{}, false, nil
 		}
 		parsedByPackage[path] = files
-		changed[path] = contentChanged
+		// Export data covers contract types. Rebuilding durable edit sites also needs lexical scopes.
+		changed[path] = contentChanged || request.RetainScopes
 	}
 	if !typedSchemaIncrementalPropagateSelectedChanges(entries, currentSelected, changed) {
 		return typedSchemaIncrementalResult{}, false, nil
@@ -342,6 +345,9 @@ func loadTypedSchemaRegistryIncremental(ctx context.Context, request typedSchema
 		if changed[path] {
 			if len(pkg.Errors) != 0 {
 				return typedSchemaIncrementalResult{}, false, nil
+			}
+			if request.RetainScopes {
+				result.ScopePackages = append(result.ScopePackages, pkg)
 			}
 			registry.recordPackageErrors(pkg)
 			registry.indexPackageExpressions(pkg, selection)

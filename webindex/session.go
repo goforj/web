@@ -142,13 +142,7 @@ func (s *Session) refreshWithEnvironment(ctx context.Context, opts IndexOptions,
 	if predicted != nil {
 		return "", Manifest{}, errIndexCacheInputsChanged
 	}
-	var loaded []*packages.Package
-	load := func(config *packages.Config, patterns ...string) ([]*packages.Package, error) {
-		result, err := packages.Load(config, patterns...)
-		loaded = result
-		return result, err
-	}
-	manifest, err := runIndexSnapshot(ctx, root, opts, cache, load, func(manifest Manifest, document OpenAPIDocument, artifacts []encodedJSONArtifact, contractExpressions []typedSourceRange) {
+	manifest, err := runIndexSnapshot(ctx, root, opts, cache, nil, func(manifest Manifest, document OpenAPIDocument, artifacts []encodedJSONArtifact, contractExpressions []typedSourceRange, loaded []*packages.Package) {
 		s.previous = nil
 		if len(manifest.Diagnostics) > 0 {
 			return

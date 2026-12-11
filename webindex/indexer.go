@@ -142,8 +142,8 @@ func run(ctx context.Context, opts IndexOptions, cachePath string, loadPackages 
 }
 
 // runIndexSnapshot indexes one source generation and lets a resident session retain the same checked artifacts it published.
-func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache *indexCacheSession, loadPackages typedPackageLoader, remember func(Manifest, OpenAPIDocument, []encodedJSONArtifact, []typedSourceRange)) (Manifest, error) {
-	if manifest, artifacts, hit := cache.load(ctx); hit {
+func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache *indexCacheSession, loadPackages typedPackageLoader, remember func(Manifest, OpenAPIDocument, []encodedJSONArtifact, []typedSourceRange, []*packages.Package)) (Manifest, error) {
+	if manifest, artifacts, hit := cache.load(ctx); hit && (remember == nil || len(manifest.Diagnostics) != 0 || len(opts.OpenAPI.Operations) != 0) {
 		if invalid := publicationBlockingDiagnostics(manifest.Diagnostics, opts.Strict); len(invalid) > 0 {
 			return manifest, &DiagnosticsError{Diagnostics: invalid}
 		}
@@ -185,10 +185,12 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 	handlerFiles := selectedHandlerFiles(routes, handlersByName)
 	contractExpressions := selectedHandlerContractExpressions(routes, handlersByName, fset)
 	sourceOverlay := cachePackageOverlay(cache)
+	var loadedPackages []*packages.Package
 	var typedSchemas *typedSchemaRegistry
 	var typedState *typedSchemaIncrementalState
 	if cache != nil && cache.priorTypedState != nil {
 		incremental, handled, incrementalErr := loadTypedSchemaRegistryIncremental(ctx, typedSchemaIncrementalRequest{
+			RetainScopes:        remember != nil,
 			Root:                root,
 			DependencyIdentity:  cache.dependencyIdentity,
 			BuildTags:           opts.BuildTags,
@@ -206,10 +208,10 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 		if handled {
 			typedSchemas = incremental.Registry
 			typedState = incremental.State
+			loadedPackages = incremental.ScopePackages
 		}
 	}
 	if typedSchemas == nil {
-		var loadedPackages []*packages.Package
 		typedSchemas, err = loadTypedSchemaRegistry(ctx, typedSchemaLoadOptions{
 			Root:                root,
 			HandlerFiles:        handlerFiles,
@@ -315,7 +317,7 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 	}
 
 	if remember != nil {
-		remember(manifest, document, encodedArtifacts, contractExpressions)
+		remember(manifest, document, encodedArtifacts, contractExpressions, loadedPackages)
 	}
 	return manifest, nil
 }

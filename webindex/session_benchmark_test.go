@@ -14,6 +14,16 @@ import (
 
 // BenchmarkSession5000Routes measures the complete resident Web refresh and checks each generation against the full index.
 func BenchmarkSession5000Routes(b *testing.B) {
+	benchmark5000RouteRefresh(b, false)
+}
+
+// BenchmarkCachedBuild5000Routes uses only disk state between invocations and checks each edit against the cold index.
+func BenchmarkCachedBuild5000Routes(b *testing.B) {
+	benchmark5000RouteRefresh(b, true)
+}
+
+// benchmark5000RouteRefresh gives resident and disk-only refreshes the same sources, edits and cold reference bytes.
+func benchmark5000RouteRefresh(b *testing.B, persisted bool) {
 	b.Setenv("GOWORK", "off")
 	b.Setenv("GOPACKAGESDRIVER", "off")
 	root := b.TempDir()
@@ -85,7 +95,25 @@ func BenchmarkSession5000Routes(b *testing.B) {
 			}
 			write(contents[0])
 			var session Session
-			if _, err := session.Refresh(b.Context(), opts); err != nil {
+			refresh := func() (string, error) {
+				mode, _, err := session.refresh(b.Context(), opts)
+				return mode, err
+			}
+			if persisted {
+				dir := b.TempDir()
+				files := BuildCache{AnalysisPath: filepath.Join(dir, "analysis"), EditsPath: filepath.Join(dir, "edits"), EmbedCandidate: filepath.Join(dir, "embed.json")}
+				refresh = func() (string, error) {
+					result, err := RunCachedBuild(b.Context(), opts, files)
+					if err != nil || result.verified[0] == nil {
+						return "full", err
+					}
+					if !result.EmbedPrepared {
+						return "unchanged", nil
+					}
+					return scenario.kind, nil
+				}
+			}
+			if _, err := refresh(); err != nil {
 				b.Fatal(err)
 			}
 			b.ResetTimer()
@@ -96,7 +124,7 @@ func BenchmarkSession5000Routes(b *testing.B) {
 					write(contents[n])
 				}
 				b.StartTimer()
-				mode, _, err := session.refresh(b.Context(), opts)
+				mode, err := refresh()
 				b.StopTimer()
 				if err != nil || mode != scenario.kind || digest() != oracle[n] {
 					b.Fatalf("refresh used %q, expected %q and full-index artifacts: %v", mode, scenario.kind, err)

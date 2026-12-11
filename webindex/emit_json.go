@@ -99,6 +99,11 @@ func publishEncodedJSONArtifactsLocked(ctx context.Context, encoded []encodedJSO
 
 // publishEncodedJSONArtifactsLockedValidated performs a final optional freshness check after every candidate is durable but before the first visible rename.
 func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []encodedJSONArtifact, rename func(string, string) error, validate func(context.Context) error) (bool, error) {
+	return publishJSONFromSnapshots(ctx, encoded, nil, rename, validate)
+}
+
+// publishJSONFromSnapshots can reuse previous bytes read under the same publication locks.
+func publishJSONFromSnapshots(ctx context.Context, encoded []encodedJSONArtifact, prior [][]byte, rename func(string, string) error, validate func(context.Context) error) (changed bool, err error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -107,6 +112,11 @@ func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []e
 	}
 	if err := scavengeJSONArtifactCandidates(encoded); err != nil {
 		return false, err
+	}
+	var batch *candidateSyncGroup
+	if prior != nil {
+		batch = &candidateSyncGroup{}
+		defer func() { err = errors.Join(err, batch.close()) }()
 	}
 	prepared := make([]preparedJSONArtifact, len(encoded))
 	defer cleanupPreparedJSONArtifacts(prepared)
@@ -118,7 +128,11 @@ func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []e
 				preparationErrors[i] = err
 				return
 			}
-			prepared[i], preparationErrors[i] = prepareJSONArtifact(artifact)
+			if i < len(prior) && prior[i] != nil {
+				prepared[i], preparationErrors[i] = stageJSONArtifact(artifact, prior[i], true, batch)
+			} else {
+				prepared[i], preparationErrors[i] = prepareJSONArtifactWithGroup(artifact, batch)
+			}
 		})
 	}
 	workers.Wait()
@@ -130,7 +144,11 @@ func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []e
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
-	if validate != nil {
+	if batch != nil {
+		if err := verifyDurableCandidates(ctx, batch.flush, validate); err != nil {
+			return false, err
+		}
+	} else if validate != nil {
 		if err := validate(ctx); err != nil {
 			return false, err
 		}
@@ -164,6 +182,26 @@ func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []e
 		return false, errors.Join(err, rollbackErr)
 	}
 	return len(published) > 0, nil
+}
+
+// verifyDurableCandidates overlaps source verification with the storage flush after all private bytes are staged.
+// If storage finishes last, publication requires another current source check. Every exit waits for the file handles.
+func verifyDurableCandidates(ctx context.Context, flush func() error, validate func(context.Context) error) error {
+	if validate == nil {
+		return flush()
+	}
+	flushed := make(chan error, 1)
+	go func() { flushed <- flush() }()
+	err := validate(ctx)
+	select {
+	case flushErr := <-flushed:
+		return errors.Join(err, flushErr)
+	default:
+		if err = errors.Join(err, <-flushed); err != nil {
+			return err
+		}
+		return validate(ctx)
+	}
 }
 
 // validateEncodedJSONArtifactPaths rejects one physical destination serving multiple artifact roles before lock files or candidates are created.
@@ -217,18 +255,24 @@ func encodeJSONArtifacts(artifacts []jsonArtifact) ([]encodedJSONArtifact, error
 
 // prepareJSONArtifact writes a same-directory candidate while its caller owns the directory lock and retains enough state to roll back failure.
 func prepareJSONArtifact(artifact encodedJSONArtifact) (preparedJSONArtifact, error) {
-	prepared := preparedJSONArtifact{path: artifact.path}
+	return prepareJSONArtifactWithGroup(artifact, nil)
+}
+
+// prepareJSONArtifactWithGroup stages disk contents for one coordinated file transaction.
+func prepareJSONArtifactWithGroup(artifact encodedJSONArtifact, batch *candidateSyncGroup) (preparedJSONArtifact, error) {
 	existing, err := os.ReadFile(artifact.path)
-	if err == nil {
-		prepared.previousData = existing
-		prepared.previousExists = true
-		if bytes.Equal(existing, artifact.data) {
-			return prepared, nil
-		}
-	} else if !os.IsNotExist(err) {
+	if err != nil && !os.IsNotExist(err) {
 		return preparedJSONArtifact{}, fmt.Errorf("read existing artifact %q: %w", artifact.path, err)
 	}
+	return stageJSONArtifact(artifact, existing, err == nil, batch)
+}
 
+// stageJSONArtifact retains the generation observed under the publication lock for rollback.
+func stageJSONArtifact(artifact encodedJSONArtifact, existing []byte, exists bool, batch *candidateSyncGroup) (preparedJSONArtifact, error) {
+	prepared := preparedJSONArtifact{path: artifact.path, previousExists: exists, previousData: existing}
+	if exists && bytes.Equal(existing, artifact.data) {
+		return prepared, nil
+	}
 	dir := filepath.Dir(artifact.path)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return preparedJSONArtifact{}, fmt.Errorf("create artifact directory %q: %w", dir, err)
@@ -239,7 +283,7 @@ func prepareJSONArtifact(artifact encodedJSONArtifact) (preparedJSONArtifact, er
 	}
 	prepared.temporaryPath = temporary.Name()
 	prepared.changed = true
-	if err := writeJSONCandidate(temporary, artifact.path, artifact.data); err != nil {
+	if err := writeJSONCandidate(groupedCandidateFile{temporary, batch}, artifact.path, artifact.data); err != nil {
 		_ = os.Remove(prepared.temporaryPath)
 		return preparedJSONArtifact{}, err
 	}
@@ -329,6 +373,15 @@ func isJSONArtifactTemporaryCandidate(name string, prefix string) bool {
 	random := strings.TrimPrefix(name, prefix)
 	return strings.HasSuffix(random, jsonArtifactTemporaryMarker) && strings.TrimSuffix(random, jsonArtifactTemporaryMarker) != ""
 }
+
+// groupedCandidateFile lets the transaction coordinate the hardware flush across its private candidates.
+type groupedCandidateFile struct {
+	*os.File
+	group *candidateSyncGroup
+}
+
+// Sync hands the file to the transaction's durability boundary.
+func (f groupedCandidateFile) Sync() error { return f.group.sync(f.File) }
 
 // writeJSONCandidate completes and syncs a candidate before it can replace a visible artifact.
 func writeJSONCandidate(temporary jsonCandidateFile, destination string, data []byte) error {

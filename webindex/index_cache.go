@@ -153,6 +153,7 @@ type indexCacheArtifactDestination struct {
 
 // indexCacheSession retains the validated pre-run fingerprint so a successful miss can reject a source race before caching.
 type indexCacheSession struct {
+	ambient            string
 	path               string
 	root               string
 	inputHash          string
@@ -219,11 +220,20 @@ type indexCacheInputFile struct {
 
 // newIndexCacheSession validates the destination and computes an exact content fingerprint when this project shape is cacheable.
 func newIndexCacheSession(ctx context.Context, root string, options IndexOptions, cachePath string) (*indexCacheSession, error) {
+	path, err := validatedIndexCachePath(root, options, cachePath)
+	if err != nil {
+		return nil, err
+	}
+	return fingerprintIndexCacheSession(ctx, root, options, path)
+}
+
+// validatedIndexCachePath checks output ownership before opening a private cache file.
+func validatedIndexCachePath(root string, options IndexOptions, cachePath string) (string, error) {
 	if strings.TrimSpace(cachePath) == "" {
-		return nil, nil
+		return "", nil
 	}
 	if options.SkipDir != nil || !standardIndexPackageDriver() {
-		return nil, nil
+		return "", nil
 	}
 	path := cachePath
 	if !filepath.IsAbs(path) {
@@ -231,11 +241,19 @@ func newIndexCacheSession(ctx context.Context, root string, options IndexOptions
 	}
 	path, err := filepath.Abs(path)
 	if err != nil {
-		return nil, fmt.Errorf("resolve API index cache path: %w", err)
+		return "", fmt.Errorf("resolve API index cache path: %w", err)
 	}
 	path = filepath.Clean(path)
 	if err := validateIndexCacheDestination(root, path, options); err != nil {
-		return nil, err
+		return "", err
+	}
+	return path, nil
+}
+
+// fingerprintIndexCacheSession captures one generation for cache lookup or subsequent incremental analysis.
+func fingerprintIndexCacheSession(ctx context.Context, root string, options IndexOptions, path string) (*indexCacheSession, error) {
+	if path == "" {
+		return nil, nil
 	}
 	identities, cacheable, err := indexCacheInputHashes(ctx, root, options)
 	if err != nil {
@@ -245,6 +263,7 @@ func newIndexCacheSession(ctx context.Context, root string, options IndexOptions
 		return nil, nil
 	}
 	return &indexCacheSession{
+		ambient:            identities.ambient,
 		path:               path,
 		root:               root,
 		inputHash:          identities.exact,
@@ -419,7 +438,7 @@ func readIndexCacheData(path string) ([]byte, bool) {
 	return data, true
 }
 
-// prepareManifestRecord verifies the runtime shape while the independent OpenAPI projection reads the same manifest.
+// prepareManifestRecord captures the runtime shape that disk readers verify when reconstructing the manifest.
 func (cache *indexCacheSession) prepareManifestRecord(manifest Manifest, manifestData []byte, typedState *typedSchemaIncrementalState) *indexCacheRecord {
 	if manifestData == nil {
 		manifestArtifacts, err := encodeJSONArtifacts([]jsonArtifact{{path: "manifest", value: manifest}})
@@ -438,9 +457,6 @@ func (cache *indexCacheSession) prepareManifestRecord(manifest Manifest, manifes
 		ManifestData: manifestData,
 		Manifest:     manifestShape,
 		TypedState:   typedState,
-	}
-	if _, ok := restoreIndexCacheManifest(*record); !ok {
-		return nil
 	}
 	return record
 }
@@ -1108,9 +1124,10 @@ func indexCacheInputHashes(ctx context.Context, root string, options IndexOption
 
 // indexCacheScanHints retains checked source metadata and an optional environment prediction for a resident refresh.
 type indexCacheScanHints struct {
-	changed     map[string]bool
-	files       []indexCacheFileDigest
-	environment map[string]string
+	editEnvironment *editEnvironment
+	changed         map[string]bool
+	files           []indexCacheFileDigest
+	environment     map[string]string
 }
 
 // indexCacheInputHashesWithPrevious reuses header analysis only after rereading and comparing every source byte.
@@ -1183,6 +1200,14 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 	environmentReady := make(chan struct{})
 	go func() {
 		defer close(environmentReady)
+		if hints.editEnvironment != nil {
+			hintsEnv := hints.editEnvironment.resolve(ctx, root)
+			if hintsEnv != nil {
+				environmentValues = hintsEnv
+				goEnvironment, envErr = json.Marshal(environmentValues)
+				return
+			}
+		}
 		if hints.environment != nil {
 			environmentValues = hints.environment
 			goEnvironment, envErr = json.Marshal(environmentValues)
@@ -1469,16 +1494,18 @@ func readIndexCacheFileDigests(ctx context.Context, paths []string, previous map
 					errorsByIndex[index] = err
 					continue
 				}
-				if old, ok := previous[paths[index]]; ok && bytes.Equal(old.data, data) {
+				if old, ok := previous[paths[index]]; ok && old.data != nil && bytes.Equal(old.data, data) {
 					digests[index] = old
 					continue
 				}
-				digests[index] = indexCacheFileDigest{
-					path:     filepath.Clean(paths[index]),
-					data:     data,
-					sum:      sha256.Sum256(data),
-					metadata: readIndexCacheSourceMetadata(paths[index], data),
+				sum := sha256.Sum256(data)
+				var metadata indexCacheSourceMetadata
+				if old, ok := previous[paths[index]]; ok && old.data == nil && old.metadata.valid && old.sum == sum {
+					metadata = old.metadata
+				} else {
+					metadata = readIndexCacheSourceMetadata(paths[index], data)
 				}
+				digests[index] = indexCacheFileDigest{path: filepath.Clean(paths[index]), data: data, sum: sum, metadata: metadata}
 			}
 		}()
 	}

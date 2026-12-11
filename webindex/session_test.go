@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -45,11 +46,37 @@ func (c *Controller) Four(ctx web.Context) error {return ctx.JSON(200,Shadow{})}
 	oracle := opts
 	directory := t.TempDir()
 	oracle.OutPath, oracle.OpenAPIPath, oracle.DiagnosticsPath = filepath.Join(directory, "manifest.json"), filepath.Join(directory, "openapi.json"), filepath.Join(directory, "diag.json")
+	disk := indexCacheIntegrationOptions(root, t.TempDir())
+	disk.Strict = true
+	diskCache := BuildCache{AnalysisPath: filepath.Join(t.TempDir(), "cache"), EditsPath: filepath.Join(t.TempDir(), "edits"), EmbedCandidate: filepath.Join(t.TempDir(), "embed.json")}
 	var session Session
 	check := func(want string, bad bool) {
 		t.Helper()
 		got, _, err := session.refresh(t.Context(), opts)
 		_, oracleErr := Run(t.Context(), oracle)
+		report, diskErr := RunCachedBuild(t.Context(), disk, diskCache)
+		if want == "response" || want == "schema" {
+			if !report.EmbedPrepared {
+				t.Fatalf("eligible %s edit bypassed the persistent splice", want)
+			}
+			embed, err := os.ReadFile(diskCache.EmbedCandidate)
+			if err != nil {
+				t.Fatal(err)
+			}
+			expected, err := os.ReadFile(oracle.OpenAPIPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(embed, expected) {
+				t.Fatal("compiler candidate differs from the cold projection")
+			}
+		}
+		if (diskErr != nil) != (oracleErr != nil) || (diskErr != nil && diskErr.Error() != oracleErr.Error()) {
+			t.Fatalf("persistent edit diagnostics = %v, cold = %v", diskErr, oracleErr)
+		}
+		if !reflect.DeepEqual(readIndexCacheIntegrationArtifacts(t, disk), readIndexCacheIntegrationArtifacts(t, oracle)) {
+			t.Fatal("persistent edit artifacts differ from cold index")
+		}
 		if bad {
 			var worker, full *DiagnosticsError
 			if !errors.As(err, &worker) || !errors.As(oracleErr, &full) || worker.Error() != full.Error() {
@@ -139,6 +166,13 @@ func (c *Controller) Four(ctx web.Context) error {return ctx.JSON(200,Shadow{})}
 	}
 	t.Setenv("GOENV", goenv)
 	check("full", false)
+	// A multi-file change requires full analysis. The immediately following edit must have fresh scopes.
+	nextSource := source + "\n// Multiple files changed.\n"
+	edit(nextSource)
+	putShared(shared + "\n// Shared package changed.\n")
+	check("full", false)
+	edit(strings.Replace(nextSource, `Post{Title:"one"}`, `Longer{Title:"one"}`, 1))
+	check("response", false)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if _, err := session.Refresh(ctx, opts); !errors.Is(err, context.Canceled) {
