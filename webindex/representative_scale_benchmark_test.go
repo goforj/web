@@ -348,6 +348,12 @@ func writeRepresentativeScaleContract(t testing.TB, path string, packageIndex, r
 	if revision%2 != 0 {
 		traceField = "trace_b"
 	}
+	writeRepresentativeScaleTraceField(t, path, packageIndex, traceField)
+}
+
+// writeRepresentativeScaleTraceField accepts a fresh JSON name so benchmarks can measure previously unseen contracts.
+func writeRepresentativeScaleTraceField(t testing.TB, path string, packageIndex int, traceField string) {
+	t.Helper()
 	source := fmt.Sprintf(`package h%02d
 
 // Identifier represents a stable application identifier.

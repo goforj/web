@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"hash"
 	"io"
 	"io/fs"
 	"math"
@@ -154,6 +153,7 @@ type indexCacheArtifactDestination struct {
 
 // indexCacheSession retains the validated pre-run fingerprint so a successful miss can reject a source race before caching.
 type indexCacheSession struct {
+	ambient            string
 	path               string
 	root               string
 	inputHash          string
@@ -168,6 +168,7 @@ type indexCacheSession struct {
 
 // indexCacheInputIdentities separates the exact artifact key from the stable dependency key used across source edits.
 type indexCacheInputIdentities struct {
+	ambient       string
 	exact         string
 	dependency    string
 	sourceFiles   []indexCacheFileDigest
@@ -219,12 +220,20 @@ type indexCacheInputFile struct {
 
 // newIndexCacheSession validates the destination and computes an exact content fingerprint when this project shape is cacheable.
 func newIndexCacheSession(ctx context.Context, root string, options IndexOptions, cachePath string) (*indexCacheSession, error) {
-	if strings.TrimSpace(cachePath) == "" {
-		return nil, nil
+	path, err := validatedIndexCachePath(root, options, cachePath)
+	if err != nil {
+		return nil, err
 	}
-	packageDriver := strings.TrimSpace(os.Getenv("GOPACKAGESDRIVER"))
-	if options.SkipDir != nil || (packageDriver != "" && !strings.EqualFold(packageDriver, "off")) {
-		return nil, nil
+	return fingerprintIndexCacheSession(ctx, root, options, path)
+}
+
+// validatedIndexCachePath checks output ownership before opening a private cache file.
+func validatedIndexCachePath(root string, options IndexOptions, cachePath string) (string, error) {
+	if strings.TrimSpace(cachePath) == "" {
+		return "", nil
+	}
+	if options.SkipDir != nil || !standardIndexPackageDriver() {
+		return "", nil
 	}
 	path := cachePath
 	if !filepath.IsAbs(path) {
@@ -232,11 +241,19 @@ func newIndexCacheSession(ctx context.Context, root string, options IndexOptions
 	}
 	path, err := filepath.Abs(path)
 	if err != nil {
-		return nil, fmt.Errorf("resolve API index cache path: %w", err)
+		return "", fmt.Errorf("resolve API index cache path: %w", err)
 	}
 	path = filepath.Clean(path)
 	if err := validateIndexCacheDestination(root, path, options); err != nil {
-		return nil, err
+		return "", err
+	}
+	return path, nil
+}
+
+// fingerprintIndexCacheSession captures one generation for cache lookup or subsequent incremental analysis.
+func fingerprintIndexCacheSession(ctx context.Context, root string, options IndexOptions, path string) (*indexCacheSession, error) {
+	if path == "" {
+		return nil, nil
 	}
 	identities, cacheable, err := indexCacheInputHashes(ctx, root, options)
 	if err != nil {
@@ -246,6 +263,7 @@ func newIndexCacheSession(ctx context.Context, root string, options IndexOptions
 		return nil, nil
 	}
 	return &indexCacheSession{
+		ambient:            identities.ambient,
 		path:               path,
 		root:               root,
 		inputHash:          identities.exact,
@@ -365,7 +383,7 @@ func canonicalIndexCachePath(path string) (string, error) {
 
 // load returns a verified cache record remapped to this run's artifact destinations.
 func (cache *indexCacheSession) load(ctx context.Context) (Manifest, []encodedJSONArtifact, bool) {
-	if cache == nil {
+	if cache == nil || cache.path == "" {
 		return Manifest{}, nil, false
 	}
 	if ctx == nil {
@@ -398,8 +416,8 @@ func (cache *indexCacheSession) inputStillCurrent(ctx context.Context) bool {
 	if cache == nil || ctx == nil || ctx.Err() != nil {
 		return false
 	}
-	currentHash, cacheable, err := indexCacheInputHash(ctx, cache.root, cache.options)
-	return err == nil && cacheable && currentHash == cache.inputHash
+	current, cacheable, err := indexCacheInputHashesWithPrevious(ctx, cache.root, cache.options, indexCacheScanHints{files: cache.packageFiles})
+	return err == nil && cacheable && current.exact == cache.inputHash
 }
 
 // readIndexCacheData rejects non-regular and oversized entries before allocating for their complete contents.
@@ -420,45 +438,37 @@ func readIndexCacheData(path string) ([]byte, bool) {
 	return data, true
 }
 
-// encodedArtifact prepares cache bytes for the same locked publication transaction as generated outputs.
-func (cache *indexCacheSession) encodedArtifact(manifest Manifest, artifacts []encodedJSONArtifact, typedState *typedSchemaIncrementalState) (encodedJSONArtifact, bool) {
-	if cache == nil {
-		return encodedJSONArtifact{}, false
-	}
-	recordArtifacts, ok := cacheRecordArtifacts(cache.options, artifacts)
-	if !ok {
-		return encodedJSONArtifact{}, false
-	}
-	var manifestData []byte
-	for index, artifact := range recordArtifacts {
-		if artifact.Role == indexCacheManifestArtifact {
-			manifestData = artifacts[index].data
-			break
-		}
-	}
+// prepareManifestRecord captures the runtime shape that disk readers verify when reconstructing the manifest.
+func (cache *indexCacheSession) prepareManifestRecord(manifest Manifest, manifestData []byte, typedState *typedSchemaIncrementalState) *indexCacheRecord {
 	if manifestData == nil {
 		manifestArtifacts, err := encodeJSONArtifacts([]jsonArtifact{{path: "manifest", value: manifest}})
 		if err != nil {
-			return encodedJSONArtifact{}, false
+			return nil
 		}
 		manifestData = manifestArtifacts[0].data
 	}
 	manifestShape, ok := captureIndexCacheManifestShape(manifest)
 	if !ok {
-		return encodedJSONArtifact{}, false
+		return nil
 	}
-	record := indexCacheRecord{
+	record := &indexCacheRecord{
 		Version:      indexCacheFormatVersion,
 		InputHash:    cache.inputHash,
 		ManifestData: manifestData,
 		Manifest:     manifestShape,
-		Artifacts:    recordArtifacts,
 		TypedState:   typedState,
 	}
-	if _, ok := restoreIndexCacheManifest(record); !ok {
+	return record
+}
+
+// encodedArtifact binds verified manifest state to every output in the same publication transaction.
+func (cache *indexCacheSession) encodedArtifact(record *indexCacheRecord, artifacts []encodedJSONArtifact) (encodedJSONArtifact, bool) {
+	recordArtifacts, ok := cacheRecordArtifacts(cache.options, artifacts)
+	if !ok {
 		return encodedJSONArtifact{}, false
 	}
-	data, err := encodeIndexCacheRecord(record)
+	record.Artifacts = recordArtifacts
+	data, err := encodeIndexCacheRecord(*record)
 	if err != nil || len(data) > indexCacheMaximumSize {
 		return encodedJSONArtifact{}, false
 	}
@@ -1109,6 +1119,19 @@ func indexCacheInputHash(ctx context.Context, root string, options IndexOptions)
 
 // indexCacheInputHashes computes exact artifact and stable dependency identities from one environment and source scan.
 func indexCacheInputHashes(ctx context.Context, root string, options IndexOptions) (indexCacheInputIdentities, bool, error) {
+	return indexCacheInputHashesWithPrevious(ctx, root, options, indexCacheScanHints{})
+}
+
+// indexCacheScanHints retains checked source metadata and an optional environment prediction for a resident refresh.
+type indexCacheScanHints struct {
+	editEnvironment *editEnvironment
+	changed         map[string]bool
+	files           []indexCacheFileDigest
+	environment     map[string]string
+}
+
+// indexCacheInputHashesWithPrevious reuses header analysis only after rereading and comparing every source byte.
+func indexCacheInputHashesWithPrevious(ctx context.Context, root string, options IndexOptions, hints indexCacheScanHints) (indexCacheInputIdentities, bool, error) {
 	epochs := indexCacheSemanticEpochs{
 		analyzer:        indexCacheAnalyzerEpoch,
 		typedDependency: indexCacheTypedDependencyEpoch,
@@ -1117,28 +1140,26 @@ func indexCacheInputHashes(ctx context.Context, root string, options IndexOption
 	if !cacheable {
 		return indexCacheInputIdentities{}, false, nil
 	}
-	return indexCacheInputHashesForIdentity(ctx, root, options, epochs, analyzerBuildIdentity)
+	return scanIndexCacheInputs(ctx, root, options, epochs, analyzerBuildIdentity, hints)
 }
 
 // indexCacheInputHashesForIdentity computes cache identities against explicit executable semantics and module build identity.
 func indexCacheInputHashesForIdentity(ctx context.Context, root string, options IndexOptions, epochs indexCacheSemanticEpochs, analyzerBuildIdentity string) (indexCacheInputIdentities, bool, error) {
+	return scanIndexCacheInputs(ctx, root, options, epochs, analyzerBuildIdentity, indexCacheScanHints{})
+}
+
+// standardIndexPackageDriver reports whether a source fingerprint can describe the package loader's inputs.
+func standardIndexPackageDriver() bool {
+	driver := strings.TrimSpace(os.Getenv("GOPACKAGESDRIVER"))
+	return driver == "" || strings.EqualFold(driver, "off")
+}
+
+// scanIndexCacheInputs fingerprints current source and toolchain settings without trusting timestamps.
+func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions, epochs indexCacheSemanticEpochs, analyzerBuildIdentity string, hints indexCacheScanHints) (indexCacheInputIdentities, bool, error) {
 	if err := ctx.Err(); err != nil {
 		return indexCacheInputIdentities{}, false, err
 	}
-	goEnvironment, environmentValues, err := indexCacheGoEnvironment(ctx, root)
-	if err != nil {
-		if contextErr := ctx.Err(); contextErr != nil {
-			return indexCacheInputIdentities{}, false, contextErr
-		}
-		return indexCacheInputIdentities{}, false, nil
-	}
-	if strings.EqualFold(strings.TrimSpace(environmentValues["GO111MODULE"]), "off") {
-		return indexCacheInputIdentities{}, false, nil
-	}
-	if !indexCacheGoFlagsCovered(environmentValues["GOFLAGS"]) {
-		return indexCacheInputIdentities{}, false, nil
-	}
-	if workspace := strings.TrimSpace(environmentValues["GOWORK"]); workspace != "" && !strings.EqualFold(workspace, "off") {
+	if !standardIndexPackageDriver() {
 		return indexCacheInputIdentities{}, false, nil
 	}
 	if info, statErr := os.Stat(filepath.Join(root, "vendor")); statErr == nil && info.IsDir() {
@@ -1168,6 +1189,95 @@ func indexCacheInputHashesForIdentity(ctx context.Context, root string, options 
 		return indexCacheInputIdentities{}, false, nil
 	}
 
+	moduleRoots, cacheable := indexCacheModuleRoots(root, moduleFile)
+	if !cacheable {
+		return indexCacheInputIdentities{}, false, nil
+	}
+	// Fingerprint independent source files while the Go command resolves persistent toolchain settings.
+	var goEnvironment []byte
+	var environmentValues map[string]string
+	var envErr error
+	environmentReady := make(chan struct{})
+	go func() {
+		defer close(environmentReady)
+		if hints.editEnvironment != nil {
+			hintsEnv := hints.editEnvironment.resolve(ctx, root)
+			if hintsEnv != nil {
+				environmentValues = hintsEnv
+				goEnvironment, envErr = json.Marshal(environmentValues)
+				return
+			}
+		}
+		if hints.environment != nil {
+			environmentValues = hints.environment
+			goEnvironment, envErr = json.Marshal(environmentValues)
+			return
+		}
+		goEnvironment, environmentValues, envErr = indexCacheGoEnvironment(ctx, root)
+	}()
+	defer func() { <-environmentReady }()
+	type moduleSources struct {
+		root        string
+		module, sum indexCacheInputFile
+		files       []indexCacheFileDigest
+	}
+	sources := make([]moduleSources, 0, len(moduleRoots))
+	inputFiles := make([]indexCacheInputFile, 0, len(moduleRoots)*2+2)
+	allFileDigests := make([]indexCacheFileDigest, 0, 128)
+	var rootFileDigests []indexCacheFileDigest
+	byPath := make(map[string]indexCacheFileDigest, len(hints.files))
+	for _, file := range hints.files {
+		byPath[file.path] = file
+	}
+	for _, moduleRoot := range moduleRoots {
+		moduleInput := rootModuleInput
+		if filepath.Clean(moduleRoot) != filepath.Clean(root) {
+			moduleInput, err = readIndexCacheInputFile(filepath.Join(moduleRoot, "go.mod"))
+			if err != nil || !moduleInput.present {
+				return indexCacheInputIdentities{}, false, nil
+			}
+		}
+		sumInput, err := readIndexCacheInputFile(filepath.Join(moduleRoot, "go.sum"))
+		if err != nil {
+			return indexCacheInputIdentities{}, false, nil
+		}
+		inputFiles = append(inputFiles, moduleInput, sumInput)
+		paths, err := indexCacheSourcePaths(ctx, moduleRoot)
+		if err != nil {
+			if contextErr := ctx.Err(); contextErr != nil {
+				return indexCacheInputIdentities{}, false, contextErr
+			}
+			return indexCacheInputIdentities{}, false, nil
+		}
+		fileDigests, err := readIndexCacheFileDigests(ctx, paths, byPath, hints.changed)
+		if err != nil {
+			if contextErr := ctx.Err(); contextErr != nil {
+				return indexCacheInputIdentities{}, false, contextErr
+			}
+			return indexCacheInputIdentities{}, false, nil
+		}
+		if filepath.Clean(moduleRoot) == filepath.Clean(root) {
+			rootFileDigests = append([]indexCacheFileDigest(nil), fileDigests...)
+		}
+		allFileDigests = append(allFileDigests, fileDigests...)
+		sources = append(sources, moduleSources{moduleRoot, moduleInput, sumInput, fileDigests})
+	}
+	<-environmentReady
+	if envErr != nil {
+		if contextErr := ctx.Err(); contextErr != nil {
+			return indexCacheInputIdentities{}, false, contextErr
+		}
+		return indexCacheInputIdentities{}, false, nil
+	}
+	if strings.EqualFold(strings.TrimSpace(environmentValues["GO111MODULE"]), "off") {
+		return indexCacheInputIdentities{}, false, nil
+	}
+	if !indexCacheGoFlagsCovered(environmentValues["GOFLAGS"]) {
+		return indexCacheInputIdentities{}, false, nil
+	}
+	if workspace := strings.TrimSpace(environmentValues["GOWORK"]); workspace != "" && !strings.EqualFold(workspace, "off") {
+		return indexCacheInputIdentities{}, false, nil
+	}
 	digest := sha256.New()
 	writeIndexCacheHashString(digest, epochs.analyzer)
 	writeIndexCacheHashString(digest, analyzerBuildIdentity)
@@ -1189,51 +1299,14 @@ func indexCacheInputHashesForIdentity(ctx context.Context, root string, options 
 	}
 	writeIndexCacheHashBytes(dependencyDigest, buildTags)
 
-	moduleRoots, cacheable := indexCacheModuleRoots(root, moduleFile)
-	if !cacheable {
-		return indexCacheInputIdentities{}, false, nil
-	}
-	inputFiles := make([]indexCacheInputFile, 0, len(moduleRoots)*2+2)
-	allFileDigests := make([]indexCacheFileDigest, 0, 128)
-	var rootFileDigests []indexCacheFileDigest
-	for _, moduleRoot := range moduleRoots {
-		writeIndexCacheHashString(digest, moduleRoot)
-		writeIndexCacheHashString(dependencyDigest, moduleRoot)
-		moduleInput := rootModuleInput
-		if filepath.Clean(moduleRoot) != filepath.Clean(root) {
-			moduleInput, err = readIndexCacheInputFile(filepath.Join(moduleRoot, "go.mod"))
-			if err != nil || !moduleInput.present {
-				return indexCacheInputIdentities{}, false, nil
-			}
-		}
-		sumInput, err := readIndexCacheInputFile(filepath.Join(moduleRoot, "go.sum"))
-		if err != nil {
-			return indexCacheInputIdentities{}, false, nil
-		}
-		inputFiles = append(inputFiles, moduleInput, sumInput)
-		writeIndexCacheInputFileState(digest, moduleInput)
-		writeIndexCacheInputFileState(digest, sumInput)
-		writeIndexCacheInputFileState(dependencyDigest, moduleInput)
-		writeIndexCacheInputFileState(dependencyDigest, sumInput)
-		paths, err := indexCacheSourcePaths(ctx, moduleRoot)
-		if err != nil {
-			if contextErr := ctx.Err(); contextErr != nil {
-				return indexCacheInputIdentities{}, false, contextErr
-			}
-			return indexCacheInputIdentities{}, false, nil
-		}
-		fileDigests, err := indexCacheFileDigests(ctx, paths)
-		if err != nil {
-			if contextErr := ctx.Err(); contextErr != nil {
-				return indexCacheInputIdentities{}, false, contextErr
-			}
-			return indexCacheInputIdentities{}, false, nil
-		}
-		if filepath.Clean(moduleRoot) == filepath.Clean(root) {
-			rootFileDigests = append([]indexCacheFileDigest(nil), fileDigests...)
-		}
-		allFileDigests = append(allFileDigests, fileDigests...)
-		for _, fileDigest := range fileDigests {
+	for _, source := range sources {
+		writeIndexCacheHashString(digest, source.root)
+		writeIndexCacheHashString(dependencyDigest, source.root)
+		writeIndexCacheInputFileState(digest, source.module)
+		writeIndexCacheInputFileState(digest, source.sum)
+		writeIndexCacheInputFileState(dependencyDigest, source.module)
+		writeIndexCacheInputFileState(dependencyDigest, source.sum)
+		for _, fileDigest := range source.files {
 			writeIndexCacheHashString(digest, fileDigest.path)
 			writeIndexCacheHashBytes(digest, fileDigest.sum[:])
 		}
@@ -1244,7 +1317,9 @@ func indexCacheInputHashesForIdentity(ctx context.Context, root string, options 
 	if !indexCacheLocalImportsCovered(root, moduleFile, allFileDigests, inputFiles) {
 		return indexCacheInputIdentities{}, false, nil
 	}
-	embedCacheable, err := writeIndexCacheEmbedStructure(ctx, digest, allFileDigests)
+	ambient := sha256.New()
+	writeIndexCacheHashBytes(ambient, optionData)
+	embedCacheable, err := writeIndexCacheEmbedStructure(ctx, io.MultiWriter(digest, ambient), allFileDigests)
 	if err != nil {
 		if contextErr := ctx.Err(); contextErr != nil {
 			return indexCacheInputIdentities{}, false, contextErr
@@ -1269,6 +1344,7 @@ func indexCacheInputHashesForIdentity(ctx context.Context, root string, options 
 		writeIndexCacheInputFileState(digest, compositionInput)
 	}
 	return indexCacheInputIdentities{
+		ambient:       hex.EncodeToString(ambient.Sum(nil)),
 		exact:         hex.EncodeToString(digest.Sum(nil)),
 		dependency:    hex.EncodeToString(dependencyDigest.Sum(nil)),
 		sourceFiles:   rootFileDigests,
@@ -1395,10 +1471,10 @@ func indexCacheSourceExtension(extension string) bool {
 	}
 }
 
-// indexCacheFileDigests reads independent files concurrently and returns their content hashes in lexical walk order.
-func indexCacheFileDigests(ctx context.Context, paths []string) ([]indexCacheFileDigest, error) {
+// readIndexCacheFileDigests reuses the immutable parsed header for files whose current contents match the previous capture.
+func readIndexCacheFileDigests(ctx context.Context, paths []string, previous map[string]indexCacheFileDigest, changed map[string]bool) ([]indexCacheFileDigest, error) {
 	digests := make([]indexCacheFileDigest, len(paths))
-	workerCount := min(runtime.GOMAXPROCS(0), maxSourceParserWorkers, len(paths))
+	workerCount := min(runtime.GOMAXPROCS(0), 4, len(paths))
 	if workerCount == 0 {
 		return digests, nil
 	}
@@ -1418,18 +1494,30 @@ func indexCacheFileDigests(ctx context.Context, paths []string) ([]indexCacheFil
 					errorsByIndex[index] = err
 					continue
 				}
-				digests[index] = indexCacheFileDigest{
-					path:     filepath.Clean(paths[index]),
-					data:     data,
-					sum:      sha256.Sum256(data),
-					metadata: readIndexCacheSourceMetadata(paths[index], data),
+				if old, ok := previous[paths[index]]; ok && old.data != nil && bytes.Equal(old.data, data) {
+					digests[index] = old
+					continue
 				}
+				sum := sha256.Sum256(data)
+				var metadata indexCacheSourceMetadata
+				if old, ok := previous[paths[index]]; ok && old.data == nil && old.metadata.valid && old.sum == sum {
+					metadata = old.metadata
+				} else {
+					metadata = readIndexCacheSourceMetadata(paths[index], data)
+				}
+				digests[index] = indexCacheFileDigest{path: filepath.Clean(paths[index]), data: data, sum: sum, metadata: metadata}
 			}
 		}()
 	}
 	for index := range paths {
 		if ctx.Err() != nil {
 			break
+		}
+		if changed != nil && !changed[paths[index]] {
+			if old, ok := previous[paths[index]]; ok {
+				digests[index] = old
+				continue
+			}
 		}
 		jobs <- index
 	}
@@ -1462,7 +1550,7 @@ func readIndexCacheInputFile(path string) (indexCacheInputFile, error) {
 }
 
 // writeIndexCacheInputFileState distinguishes missing optional inputs from exact snapshotted bytes without rereading the filesystem.
-func writeIndexCacheInputFileState(digest hash.Hash, input indexCacheInputFile) {
+func writeIndexCacheInputFileState(digest io.Writer, input indexCacheInputFile) {
 	writeIndexCacheHashString(digest, input.path)
 	if !input.present {
 		writeIndexCacheHashString(digest, "missing")
@@ -1473,12 +1561,12 @@ func writeIndexCacheInputFileState(digest hash.Hash, input indexCacheInputFile) 
 }
 
 // writeIndexCacheHashString length-prefixes values so distinct path and option sequences cannot collide by concatenation.
-func writeIndexCacheHashString(digest hash.Hash, value string) {
+func writeIndexCacheHashString(digest io.Writer, value string) {
 	writeIndexCacheHashBytes(digest, []byte(value))
 }
 
 // writeIndexCacheHashBytes writes a fixed-width length before each payload to retain unambiguous fingerprint framing.
-func writeIndexCacheHashBytes(digest hash.Hash, value []byte) {
+func writeIndexCacheHashBytes(digest io.Writer, value []byte) {
 	var length [8]byte
 	binary.BigEndian.PutUint64(length[:], uint64(len(value)))
 	_, _ = digest.Write(length[:])
