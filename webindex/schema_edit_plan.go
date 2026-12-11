@@ -52,7 +52,11 @@ func (loc componentLocation) patch(data, old, next []byte) ([]byte, bool) {
 	if !bytes.Equal(data[start:end], old) {
 		return nil, false
 	}
-	patched := make([]byte, 0, len(data)+len(next)-len(old))
+	unchanged := len(data) - len(old)
+	if unchanged > indexCacheMaximumSize || len(next) > indexCacheMaximumSize-unchanged {
+		return nil, false
+	}
+	patched := make([]byte, 0, unchanged+len(next))
 	patched = append(patched, data[:start]...)
 	patched = append(patched, next...)
 	return append(patched, data[end:]...), true

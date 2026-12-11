@@ -81,3 +81,15 @@ func TestCaptureSchemaEditsRequiresCheckedPackages(t *testing.T) {
 		t.Fatal("incomplete packages produced a shared schema edit plan")
 	}
 }
+
+// TestComponentPatchBounds declines a splice whose retained or replacement bytes exceed the private cache limit.
+func TestComponentPatchBounds(t *testing.T) {
+	large := make([]byte, indexCacheMaximumSize+1)
+	loc := componentLocation{}
+	if _, ok := loc.patch(large, nil, nil); ok {
+		t.Fatal("accepted oversized retained data")
+	}
+	if _, ok := loc.patch(large[:1], nil, large[:indexCacheMaximumSize]); ok {
+		t.Fatal("accepted oversized result")
+	}
+}
