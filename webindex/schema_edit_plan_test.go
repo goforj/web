@@ -93,3 +93,90 @@ func TestComponentPatchBounds(t *testing.T) {
 		t.Fatal("accepted oversized result")
 	}
 }
+
+// TestSharedSchemaEditEligibility checks the boundary between a portable tag edit and a full package recheck.
+func TestSharedSchemaEditEligibility(t *testing.T) {
+	const model = "type Meta struct { Name string `json:\"name\"` }"
+	props := map[string]any{"name": "string"}
+	for _, tc := range []struct {
+		name, source string
+		allowed      bool
+	}{
+		{"plain", model, true},
+		{"syntax error", "type Meta struct {", false},
+		{"method", model + "\nfunc (Meta) String() string {return \"\"}", false},
+		{"alias", "type Meta = struct { Name string `json:\"name\"` }", false},
+		{"multiple declarations", model + "\ntype Other struct{}", false},
+		{"generic", "type Meta[T any] struct { Name T `json:\"name\"` }", false},
+		{"untagged", "type Meta struct { Name string }", false},
+		{"hidden", "type Meta struct { name string `json:\"name\"` }", false},
+		{"tag options", "type Meta struct { Name string `json:\"name,omitempty\"` }", false},
+		{"duplicate key", "type Meta struct { A string `json:\"name\"`; B string `json:\"name\"` }", false},
+		{"missing property", "type Meta struct{}", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := indexCacheFileDigest{path: "model.go", data: []byte("package model\n" + tc.source)}
+			name, fields := singleTaggedStruct(f, props)
+			if tc.allowed {
+				if name != "Meta" || len(fields) != 1 || string(f.data[fields[0].From:fields[0].To]) != "name" {
+					t.Fatalf("incorrect property location: %q, %+v", name, fields)
+				}
+			} else if name != "" || len(fields) != 0 {
+				t.Fatal("unexpectedly accepted schema edit")
+			}
+		})
+	}
+}
+
+// TestLocalSchemaRecheckDeclinesIncompletePackages keeps partial syntax and changed imports on the full analysis path.
+func TestLocalSchemaRecheckDeclinesIncompletePackages(t *testing.T) {
+	fs := token.NewFileSet()
+	const source = "package model\ntype Meta struct{ Name string }"
+	astFile, err := parser.ParseFile(fs, "model.go", source, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	model := types.NewPackage("example.com/model", "model")
+	pkg := &packages.Package{PkgPath: model.Path(), Types: model, Fset: fs, Syntax: []*ast.File{astFile}}
+	for _, tc := range []struct {
+		name, path, src string
+		loaded          []*packages.Package
+		roots           []ast.Expr
+	}{
+		{"missing package", "model.go", source, nil, nil},
+		{"ambiguous package", "model.go", source, []*packages.Package{pkg, pkg}, nil},
+		{"unknown file", "other.go", source, []*packages.Package{pkg}, nil},
+		{"edited contract expression", "model.go", source, []*packages.Package{pkg}, []ast.Expr{astFile.Name}},
+		{"invalid syntax", "model.go", "package model\ntype", []*packages.Package{pkg}, nil},
+		{"new import", "model.go", "package model\nimport _ \"example.com/unseen\"", []*packages.Package{pkg}, nil},
+		{"invalid type", "model.go", "package model\ntype Meta Missing", []*packages.Package{pkg}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := sessionGeneration{shared: sharedSchemaState{packages: tc.loaded, roots: map[*packages.Package][]ast.Expr{pkg: tc.roots}}}
+			if _, _, ok := g.localSchemaPackage(tc.path, model.Path(), "go1.26", []byte(tc.src)); ok {
+				t.Fatal("accepted an incomplete package recheck")
+			}
+		})
+	}
+}
+
+// TestDirectSchemaConsumersRejectsIndirectOrConflictingTypes requires one checked identity for every importer.
+func TestDirectSchemaConsumersRejectsIndirectOrConflictingTypes(t *testing.T) {
+	const path = "example.com/shared"
+	shared := types.NewPackage(path, "shared")
+	importer := func(name string, dep *types.Package) *packages.Package {
+		p := types.NewPackage("example.com/"+name, name)
+		p.SetImports([]*types.Package{dep})
+		return &packages.Package{PkgPath: p.Path(), Types: p}
+	}
+	direct := importer("direct", shared)
+	for _, group := range [][]*packages.Package{
+		{importer("indirect", direct.Types)},
+		{direct, importer("other", types.NewPackage(path, "shared"))},
+		{{PkgPath: path, Types: shared}},
+	} {
+		if _, _, ok := directSchemaConsumers(group, path); ok {
+			t.Fatal("accepted unsupported import graph")
+		}
+	}
+}
