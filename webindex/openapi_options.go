@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // OpenAPIOptions controls metadata and explicit contract overrides applied while projecting a manifest.
@@ -395,6 +396,9 @@ func normalizeOpenAPIObject(value any) (map[string]any, error) {
 
 // normalizeOpenAPIJSONValue verifies JSON compatibility and returns maps, arrays, and numbers in one traversable representation.
 func normalizeOpenAPIJSONValue(value any) (any, error) {
+	if cloned, ok := cloneNativeOpenAPIValue(value, 0); ok {
+		return cloned, nil
+	}
 	data, err := json.Marshal(value)
 	if err != nil {
 		return nil, err
@@ -406,6 +410,62 @@ func normalizeOpenAPIJSONValue(value any) (any, error) {
 		return nil, err
 	}
 	return normalized, nil
+}
+
+// cloneNativeOpenAPIValue copies the native JSON shapes used by generated schemas. Other representations go through encoding/json.
+func cloneNativeOpenAPIValue(value any, depth int) (any, bool) {
+	// The standard encoder diagnoses cycles and handles invalid UTF-8 and custom marshaling.
+	if depth >= 32 {
+		return nil, false
+	}
+	switch v := value.(type) {
+	case nil, bool:
+		return v, true
+	case string:
+		return v, utf8.ValidString(v)
+	case map[string]any:
+		if v == nil {
+			return nil, true
+		}
+		copy := make(map[string]any, len(v))
+		for k, child := range v {
+			if !utf8.ValidString(k) {
+				return nil, false
+			}
+			c, ok := cloneNativeOpenAPIValue(child, depth+1)
+			if !ok {
+				return nil, false
+			}
+			copy[k] = c
+		}
+		return copy, true
+	case []any:
+		if v == nil {
+			return nil, true
+		}
+		copy := make([]any, len(v))
+		for i, child := range v {
+			c, ok := cloneNativeOpenAPIValue(child, depth+1)
+			if !ok {
+				return nil, false
+			}
+			copy[i] = c
+		}
+		return copy, true
+	case []string:
+		if v == nil {
+			return nil, true
+		}
+		copy := make([]any, len(v))
+		for i, str := range v {
+			if !utf8.ValidString(str) {
+				return nil, false
+			}
+			copy[i] = str
+		}
+		return copy, true
+	}
+	return nil, false
 }
 
 // isOpenAPIComponentKey applies the key grammar shared by OpenAPI component maps.

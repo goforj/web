@@ -467,7 +467,7 @@ func matchingProviderMiddlewareSources(provider routeProvider, sources map[route
 
 // filterHandlerCandidates uses import and receiver identity when syntax proves them, including an explicitly receiverless package function.
 func filterHandlerCandidates(candidates []discoveredHandler, importHint, pkgHint, recvHint string, receiverExact bool) []discoveredHandler {
-	out := make([]discoveredHandler, 0, len(candidates))
+	var out []discoveredHandler
 	for _, c := range candidates {
 		if importHint != "" && c.ImportPath != importHint {
 			continue
@@ -489,6 +489,9 @@ func filterHandlerCandidates(candidates []discoveredHandler, importHint, pkgHint
 
 // pickBestCandidate makes ambiguity fallback deterministic while preferring exact import, package, and receiver identity in that order.
 func pickBestCandidate(candidates []discoveredHandler, importHint, pkgHint, recvHint string) discoveredHandler {
+	if len(candidates) == 1 {
+		return candidates[0]
+	}
 	candidates = append([]discoveredHandler(nil), candidates...)
 	sort.SliceStable(candidates, func(i, j int) bool {
 		if candidates[i].ImportPath == candidates[j].ImportPath {

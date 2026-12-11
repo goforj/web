@@ -774,6 +774,10 @@ func TestNewIndexCacheSessionDisablesUnsafeResolutionModes(t *testing.T) {
 		if err != nil || session == nil {
 			t.Fatalf("standard-driver cache session = %#v, %v; want enabled", session, err)
 		}
+		t.Setenv("GOPACKAGESDRIVER", "/tmp/custom-driver")
+		if session.inputStillCurrent(t.Context()) {
+			t.Fatal("a changed package driver must invalidate pending publication")
+		}
 	})
 
 	t.Run("vendor mode", func(t *testing.T) {

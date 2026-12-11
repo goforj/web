@@ -5,7 +5,7 @@ import (
 	"context"
 	"go/scanner"
 	"go/token"
-	"hash"
+	"io"
 	"io/fs"
 	"os"
 	"path"
@@ -366,7 +366,7 @@ func indexCacheImportCrossesIgnoredDirectory(relativeImportPath string) bool {
 }
 
 // writeIndexCacheEmbedStructure fingerprints path membership and file kinds because embedded bytes do not affect static API contracts.
-func writeIndexCacheEmbedStructure(ctx context.Context, digest hash.Hash, files []indexCacheFileDigest) (bool, error) {
+func writeIndexCacheEmbedStructure(ctx context.Context, digest io.Writer, files []indexCacheFileDigest) (bool, error) {
 	targets := make([]indexCacheEmbedTarget, 0)
 	for _, file := range files {
 		if !file.metadata.valid {
@@ -449,7 +449,7 @@ func firstIndexCacheGlobMeta(patternValue string) int {
 }
 
 // writeIndexCacheStructuralPath records only filesystem shape because embed content is opaque to static indexing.
-func writeIndexCacheStructuralPath(ctx context.Context, digest hash.Hash, targetPath string) error {
+func writeIndexCacheStructuralPath(ctx context.Context, digest io.Writer, targetPath string) error {
 	writeIndexCacheHashString(digest, "embed-structure-v1")
 	writeIndexCacheHashString(digest, filepath.Clean(targetPath))
 	info, err := os.Lstat(targetPath)
@@ -499,7 +499,7 @@ func indexCacheEmbedVCSDirectory(name string) bool {
 }
 
 // writeIndexCacheStructuralEntry records names, modes, and link destinations while intentionally excluding regular-file bytes.
-func writeIndexCacheStructuralEntry(digest hash.Hash, entryPath string, relative string, info fs.FileInfo) error {
+func writeIndexCacheStructuralEntry(digest io.Writer, entryPath string, relative string, info fs.FileInfo) error {
 	writeIndexCacheHashString(digest, relative)
 	writeIndexCacheHashString(digest, info.Mode().String())
 	if info.Mode()&fs.ModeSymlink == 0 {

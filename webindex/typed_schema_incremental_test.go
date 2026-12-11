@@ -632,8 +632,8 @@ func TestTypedSchemaLoadedPackageModuleMatchesSnapshot(t *testing.T) {
 	mainRoot := t.TempDir()
 	replacementRoot := t.TempDir()
 	snapshots := []typedSchemaModuleSnapshot{
-		{directory: mainRoot, paths: []string{"example.com/main"}},
-		{directory: replacementRoot, paths: []string{"example.com/replaced"}},
+		{directory: snapshotDirectory(t, mainRoot), paths: []string{"example.com/main"}},
+		{directory: snapshotDirectory(t, replacementRoot), paths: []string{"example.com/replaced"}},
 	}
 	mainPackage := &packages.Package{Module: &packages.Module{Path: "example.com/main", Main: true, Dir: mainRoot}}
 	if !typedSchemaLoadedPackageModuleMatchesSnapshot(mainPackage, snapshots) {
@@ -671,7 +671,7 @@ func TestTypedSchemaLoadedPackagesMatchSnapshot(t *testing.T) {
 	rootFile := filepath.Join(root, "root.go")
 	dependencyRoot := filepath.Join(root, "dependency")
 	dependencyFile := filepath.Join(dependencyRoot, "dependency.go")
-	snapshots := []typedSchemaModuleSnapshot{{directory: root, paths: []string{"example.com/application"}}}
+	snapshots := []typedSchemaModuleSnapshot{{directory: snapshotDirectory(t, root), paths: []string{"example.com/application"}}}
 	dependency := &packages.Package{
 		ID:              "dependency",
 		PkgPath:         "example.com/application/dependency",
@@ -996,4 +996,14 @@ func TestTypedSchemaIncrementalFilesystemReaders(t *testing.T) {
 	if headers, ok := readTypedSchemaIncrementalDirectoryHeaders(filepath.Join(root, "missing")); ok || headers != nil {
 		t.Fatalf("missing directory returned headers=%#v, ok=%t", headers, ok)
 	}
+}
+
+// snapshotDirectory mirrors the canonical directory identities produced by typedSchemaModuleSnapshotsFromInputs on symlinked temporary volumes.
+func snapshotDirectory(t *testing.T, root string) string {
+	t.Helper()
+	path, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return path
 }

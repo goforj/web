@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 )
 
 const (
@@ -107,24 +108,28 @@ func publishEncodedJSONArtifactsLockedValidated(ctx context.Context, encoded []e
 	if err := scavengeJSONArtifactCandidates(encoded); err != nil {
 		return false, err
 	}
-	prepared := make([]preparedJSONArtifact, 0, len(encoded))
-	for _, artifact := range encoded {
-		if err := ctx.Err(); err != nil {
-			cleanupPreparedJSONArtifacts(prepared)
-			return false, err
-		}
-		candidate, err := prepareJSONArtifact(artifact)
+	prepared := make([]preparedJSONArtifact, len(encoded))
+	defer cleanupPreparedJSONArtifacts(prepared)
+	preparationErrors := make([]error, len(encoded))
+	var workers sync.WaitGroup
+	for i, artifact := range encoded {
+		workers.Go(func() {
+			if err := ctx.Err(); err != nil {
+				preparationErrors[i] = err
+				return
+			}
+			prepared[i], preparationErrors[i] = prepareJSONArtifact(artifact)
+		})
+	}
+	workers.Wait()
+	for _, err := range preparationErrors {
 		if err != nil {
-			cleanupPreparedJSONArtifacts(prepared)
-			return false, err
-		}
-		prepared = append(prepared, candidate)
-		if err := ctx.Err(); err != nil {
-			cleanupPreparedJSONArtifacts(prepared)
 			return false, err
 		}
 	}
-	defer cleanupPreparedJSONArtifacts(prepared)
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
 	if validate != nil {
 		if err := validate(ctx); err != nil {
 			return false, err

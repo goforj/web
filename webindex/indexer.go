@@ -138,6 +138,11 @@ func run(ctx context.Context, opts IndexOptions, cachePath string, loadPackages 
 	if err != nil {
 		return Manifest{}, err
 	}
+	return runIndexSnapshot(ctx, root, opts, cache, loadPackages, nil)
+}
+
+// runIndexSnapshot indexes one source generation and lets a resident session retain the same checked artifacts it published.
+func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache *indexCacheSession, loadPackages typedPackageLoader, remember func(Manifest, OpenAPIDocument, []encodedJSONArtifact, []typedSourceRange)) (Manifest, error) {
 	if manifest, artifacts, hit := cache.load(ctx); hit {
 		if invalid := publicationBlockingDiagnostics(manifest.Diagnostics, opts.Strict); len(invalid) > 0 {
 			return manifest, &DiagnosticsError{Diagnostics: invalid}
@@ -226,7 +231,7 @@ func run(ctx context.Context, opts IndexOptions, cachePath string, loadPackages 
 				return Manifest{}, errIndexCacheInputsChanged
 			}
 		}
-		if cache != nil && len(loadedPackages) > 0 {
+		if cache != nil && cache.path != "" && len(loadedPackages) > 0 {
 			capturedState, supported, captureErr := buildTypedSchemaIncrementalStateWithEnvironment(ctx, root, cache.dependencyIdentity, opts.BuildTags, loadedPackages, sourceOverlay, cache.goEnvironment, cacheGoVersion(cache, root))
 			if captureErr != nil {
 				return Manifest{}, captureErr
@@ -260,36 +265,58 @@ func run(ctx context.Context, opts IndexOptions, cachePath string, loadPackages 
 		return Manifest{}, err
 	}
 
-	artifacts := []jsonArtifact{
+	var document OpenAPIDocument
+	var projectionErr error
+	var projection sync.WaitGroup
+	if opts.OpenAPIPath != "" {
+		projection.Go(func() {
+			openAPIOptions := opts.OpenAPI
+			if strings.TrimSpace(openAPIOptions.Info.Title) == "" {
+				openAPIOptions.Info.Title = cacheOpenAPITitle(cache, root)
+			}
+			document, projectionErr = ProjectOpenAPI(manifest, openAPIOptions)
+		})
+	}
+	encodedArtifacts, encodeErr := encodeJSONArtifacts([]jsonArtifact{
 		{path: opts.OutPath, value: manifest},
 		{path: opts.DiagnosticsPath, value: manifest.Diagnostics},
+	})
+	var record *indexCacheRecord
+	// A parse error can hide imports or embed directives from the cache fingerprint.
+	if encodeErr == nil && len(parseDiagnostics) == 0 && cache != nil && cache.path != "" {
+		var manifestData []byte
+		if opts.OutPath != "" {
+			manifestData = encodedArtifacts[0].data
+		}
+		record = cache.prepareManifestRecord(manifest, manifestData, typedState)
+	}
+	projection.Wait()
+	if projectionErr != nil {
+		return manifest, projectionErr
+	}
+	if encodeErr != nil {
+		return Manifest{}, fmt.Errorf("publish API index artifacts: %w", encodeErr)
 	}
 	if opts.OpenAPIPath != "" {
-		openAPIOptions := opts.OpenAPI
-		if strings.TrimSpace(openAPIOptions.Info.Title) == "" {
-			openAPIOptions.Info.Title = cacheOpenAPITitle(cache, root)
+		encoded, err := encodeJSONArtifacts([]jsonArtifact{{path: opts.OpenAPIPath, value: document}})
+		if err != nil {
+			return Manifest{}, fmt.Errorf("publish API index artifacts: %w", err)
 		}
-		document, projectionErr := ProjectOpenAPI(manifest, openAPIOptions)
-		if projectionErr != nil {
-			return manifest, projectionErr
-		}
-		artifacts = append(artifacts, jsonArtifact{path: opts.OpenAPIPath, value: document})
-	}
-	encodedArtifacts, err := encodeJSONArtifacts(artifacts)
-	if err != nil {
-		return Manifest{}, fmt.Errorf("publish API index artifacts: %w", err)
+		encodedArtifacts = append(encodedArtifacts, encoded...)
 	}
 	publicationArtifacts := encodedArtifacts
-	// Parse-diagnostic generations stay uncached because source metadata intentionally skips lexing files that cannot contain imports or embed directives.
-	if len(parseDiagnostics) == 0 {
-		if cacheArtifact, ok := cache.encodedArtifact(manifest, encodedArtifacts, typedState); ok {
-			publicationArtifacts = append(append([]encodedJSONArtifact(nil), encodedArtifacts...), cacheArtifact)
+	if record != nil {
+		if artifact, ok := cache.encodedArtifact(record, encodedArtifacts); ok {
+			publicationArtifacts = append(append([]encodedJSONArtifact(nil), encodedArtifacts...), artifact)
 		}
 	}
 	if _, err := publishIndexCacheArtifacts(ctx, cache, publicationArtifacts); err != nil {
 		return Manifest{}, fmt.Errorf("publish API index artifacts: %w", err)
 	}
 
+	if remember != nil {
+		remember(manifest, document, encodedArtifacts, contractExpressions)
+	}
 	return manifest, nil
 }
 
