@@ -353,6 +353,33 @@ make bench-svg
 ```
 <!-- bench:embed:end -->
 
+## Test an HTTP handler
+
+Pass your router or any other `http.Handler` to `webtest.NewClient`. Requests run in memory and include the handler's middleware.
+
+```go
+func TestPosts(t *testing.T) {
+	app := echoweb.New()
+	app.Router().GET("/posts", func(r web.Context) error {
+		page, err := web.QueryInt(r, "page", 1)
+		if err != nil {
+			return err
+		}
+		return r.JSON(http.StatusOK, map[string]int{"page": page})
+	})
+
+	client := webtest.NewClient(t, app)
+	var result struct{ Page int }
+	client.Get("/posts").AssertStatus(http.StatusOK).DecodeJSON(&result)
+	if result.Page != 1 {
+		t.Fatalf("page = %d, want 1", result.Page)
+	}
+	client.Get("/posts?page=oops").AssertStatus(http.StatusBadRequest)
+}
+```
+
+Use `PostJSON` to send a JSON body. For custom headers, cookies, or other HTTP methods, pass an `*http.Request` to `client.Do`. Each result exposes the original `httptest.ResponseRecorder` as `Recorder`.
+
 ## API
 
 <!-- api:embed:start -->
@@ -375,9 +402,10 @@ make bench-svg
 | **Middleware<br>Security** | [CORS](#middleware-cors) · [CORSWithConfig](#middleware-corswithconfig) · [Secure](#middleware-secure) · [SecureWithConfig](#middleware-securewithconfig) |
 | **Middleware<br>Static Files** | [Static](#middleware-static) · [StaticWithConfig](#middleware-staticwithconfig) |
 | **Prometheus** | [Default](#webprometheus-default) · [Handler](#webprometheus-handler) · [Metrics.Handler](#webprometheus-metrics-handler) · [Metrics.Middleware](#webprometheus-metrics-middleware) · [Middleware](#webprometheus-middleware) · [MustNew](#webprometheus-mustnew) · [New](#webprometheus-new) · [RunPushGatewayGatherer](#webprometheus-runpushgatewaygatherer) · [WriteGatheredMetrics](#webprometheus-writegatheredmetrics) |
+| **Request parameters** | [ParamInt64](#paramint64) · [QueryBool](#querybool) · [QueryInt](#queryint) |
 | **Route Reporting** | [BuildRouteEntries](#buildrouteentries) · [RenderRouteTable](#renderroutetable) |
 | **Routing** | [MountRouter](#mountrouter) · [NewRoute](#newroute) · [NewRouteGroup](#newroutegroup) · [NewWebSocketRoute](#newwebsocketroute) · [RegisterRoutes](#registerroutes) · [Route.Handler](#route-handler) · [Route.HandlerName](#route-handlername) · [Route.IsWebSocket](#route-iswebsocket) · [Route.Method](#route-method) · [Route.MiddlewareNames](#route-middlewarenames) · [Route.Middlewares](#route-middlewares) · [Route.Path](#route-path) · [Route.WebSocketHandler](#route-websockethandler) · [Route.WithMiddlewareNames](#route-withmiddlewarenames) · [RouteGroup.MiddlewareNames](#routegroup-middlewarenames) · [RouteGroup.Middlewares](#routegroup-middlewares) · [RouteGroup.RoutePrefix](#routegroup-routeprefix) · [RouteGroup.Routes](#routegroup-routes) · [RouteGroup.WithMiddlewareNames](#routegroup-withmiddlewarenames) |
-| **Testing** | [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) |
+| **Testing** | [Client.Do](#webtest-client-do) · [Client.Get](#webtest-client-get) · [Client.PostJSON](#webtest-client-postjson) · [NewClient](#webtest-newclient) · [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) · [Result.AssertStatus](#webtest-result-assertstatus) · [Result.DecodeJSON](#webtest-result-decodejson) |
 
 
 ## API Reference
@@ -1576,6 +1604,62 @@ fmt.Println(err == nil)
 // true
 ```
 
+### Request parameters
+
+#### <a id="paramint64"></a>ParamInt64
+
+ParamInt64 reads a signed decimal path parameter. Return the error from the handler
+to send HTTP 400 for a missing, malformed or overflowing value.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/users/42", nil)
+ctx := webtest.NewContext(req, nil, "/users/:id", webtest.PathParams{"id": "42"})
+value, err := web.ParamInt64(ctx, "id")
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// 42
+```
+
+#### <a id="querybool"></a>QueryBool
+
+QueryBool reads a boolean using strconv.ParseBool. Only an absent key uses fallback.
+Empty, repeated or invalid values return an HTTP 400 error.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/posts?active=false", nil)
+ctx := webtest.NewContext(req, nil, "/posts", nil)
+value, err := web.QueryBool(ctx, "active", true)
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// false
+```
+
+#### <a id="queryint"></a>QueryInt
+
+QueryInt reads a decimal integer. Only an absent key uses fallback.
+Empty, repeated or invalid values return an HTTP 400 error.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/posts?page=0", nil)
+ctx := webtest.NewContext(req, nil, "/posts", nil)
+value, err := web.QueryInt(ctx, "page", 1)
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// 0
+```
+
 ### Route Reporting
 
 #### <a id="buildrouteentries"></a>BuildRouteEntries
@@ -1846,6 +1930,22 @@ fmt.Println(len(group.MiddlewareNames()))
 
 ### Testing
 
+#### <a id="webtest-client-do"></a>webtest.Client.Do
+
+Do runs a custom request with its original context, headers and body.
+
+#### <a id="webtest-client-get"></a>webtest.Client.Get
+
+Get sends a GET through the handler without opening a network connection.
+
+#### <a id="webtest-client-postjson"></a>webtest.Client.PostJSON
+
+PostJSON encodes body as JSON and sets the request content type.
+
+#### <a id="webtest-newclient"></a>webtest.NewClient
+
+NewClient binds requests to the lifetime of the test. The client does not follow redirects or retain cookies.
+
 #### <a id="webtest-newcontext"></a>webtest.NewContext
 
 NewContext creates a new test context around the provided request/recorder pair.
@@ -1869,6 +1969,14 @@ Pass the request that produced the response, using a server URL from the documen
 HEAD and 304 responses are checked for status and headers. When validation reads a body successfully,
 it closes the original stream and replaces it with a readable copy. Pass a decoded body when you are
 testing an encoded response. Each call requires its own response.
+
+#### <a id="webtest-result-assertstatus"></a>webtest.Result.AssertStatus
+
+AssertStatus stops the test before an unexpected error response can be decoded as success.
+
+#### <a id="webtest-result-decodejson"></a>webtest.Result.DecodeJSON
+
+DecodeJSON decodes a single JSON value into dst without consuming the recorded response.
 <!-- api:embed:end -->
 
 ## Development
