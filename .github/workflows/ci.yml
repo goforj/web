@@ -88,6 +88,16 @@ jobs:
             )
           done
 
+      - name: Check disk-backed index updates and report timings
+        run: GOWORK=off go test ./webindex -run '^$' -bench '^BenchmarkCachedBuild5000Routes$' -benchtime=10x -benchmem -count=1
+
+      - name: Check the 10x indexing budget on tmpfs
+        # Set fixture paths after compilation because /dev/shm can be mounted noexec.
+        run: >-
+          GOWORK=off go test -exec 'env GOTMPDIR=/dev/shm TMPDIR=/dev/shm'
+          ./webindex -run '^$' -bench '^BenchmarkCachedBuild5000Routes$'
+          -benchtime=40x -benchmem -count=1
+
       - name: Verify benchmark rendering matches the committed snapshot
         run: |
           make bench-svg-verify

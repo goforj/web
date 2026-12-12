@@ -837,3 +837,50 @@ func assertNoArtifactCandidates(t *testing.T, root string) {
 		t.Fatalf("artifact candidates remain: %v", candidates)
 	}
 }
+
+// TestDeferredEncodingFailureDiscardsCandidates prevents an incomplete edit plan from publishing a partial generation.
+func TestDeferredEncodingFailureDiscardsCandidates(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "manifest.json")
+	if err := os.WriteFile(path, []byte("previous"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	failure := errors.New("encode edit plan")
+	artifacts := []encodedJSONArtifact{
+		{path: path, data: []byte("updated")},
+		{path: filepath.Join(dir, "plan"), encode: func() ([]byte, error) { return nil, failure }},
+	}
+	changed, err := publishJSONFromSnapshots(t.Context(), artifacts, [][]byte{[]byte("previous")}, os.Rename, nil)
+	if changed || !errors.Is(err, failure) {
+		t.Fatalf("publication returned changed=%v, err=%v", changed, err)
+	}
+	if data, err := os.ReadFile(path); err != nil || string(data) != "previous" {
+		t.Fatalf("prior manifest = %q, err=%v", data, err)
+	}
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+		t.Fatalf("unexpected candidates after failure: %v, err=%v", entries, err)
+	}
+}
+
+// TestCacheMissRequiresSuccessfulStorage keeps a retry from hiding a simultaneous publication failure.
+func TestCacheMissRequiresSuccessfulStorage(t *testing.T) {
+	disk := errors.New("disk failure")
+	miss := func(context.Context) error { return errIndexCacheInputsChanged }
+	if err := verifyDurableCandidates(t.Context(), func() error { return nil }, miss); err != errIndexCacheInputsChanged {
+		t.Fatalf("lost retryable cache miss: %v", err)
+	}
+	err := verifyDurableCandidates(t.Context(), func() error { return disk }, miss)
+	if err == errIndexCacheInputsChanged || !errors.Is(err, disk) || !errors.Is(err, errIndexCacheInputsChanged) {
+		t.Fatalf("lost simultaneous failures: %v", err)
+	}
+
+	dir := t.TempDir()
+	artifacts := []encodedJSONArtifact{
+		{path: filepath.Join(dir, "plan"), encode: func() ([]byte, error) { return nil, errIndexCacheInputsChanged }},
+		{path: filepath.Join(dir, "manifest"), encode: func() ([]byte, error) { return nil, disk }},
+	}
+	changed, err := publishJSONFromSnapshots(t.Context(), artifacts, nil, os.Rename, nil)
+	if changed || !errors.Is(err, disk) || !errors.Is(err, errIndexCacheInputsChanged) {
+		t.Fatalf("staging lost simultaneous failures: changed=%v, err=%v", changed, err)
+	}
+}

@@ -144,7 +144,6 @@ func (p *contractEditPlan) applyResponseEdit(file int, data []byte, artifacts []
 			workers.Go(func() {
 				if b, ok := spliceContractStrings(artifacts[role].data, changes); ok {
 					next[role] = b
-					p.Digests[role] = sha256.Sum256(b)
 				}
 			})
 		}
@@ -203,10 +202,23 @@ func encodedStringDelta(old, next string) int {
 	return len(b) - len(a)
 }
 
+// encodeUpdatedContracts checksums both changed documents before persisting their new offsets.
+func (p *contractEditPlan) encodeUpdatedContracts(manifest, openAPI []byte) ([]byte, error) {
+	var hashes sync.WaitGroup
+	hashes.Go(func() { p.Digests[0] = sha256.Sum256(manifest) })
+	p.Digests[2] = sha256.Sum256(openAPI)
+	hashes.Wait()
+	data, ok := encodeContractEdits(p)
+	if !ok {
+		return nil, errIndexCacheInputsChanged
+	}
+	return data, nil
+}
+
 // refreshCachedContracts verifies the source generation and each staged artifact under its publication lock.
 func refreshCachedContracts(ctx context.Context, root string, opts IndexOptions, planPath, embedCandidate string) (summary BuildResult, hit bool, err error) {
-	plan := readContractEdits(planPath)
-	if plan == nil {
+	// A cold build has no prior generation to lock or hash.
+	if _, statErr := os.Stat(planPath); statErr != nil {
 		return
 	}
 	artifacts := []encodedJSONArtifact{{path: opts.OutPath}, {path: opts.DiagnosticsPath}, {path: opts.OpenAPIPath}, {path: planPath}}
@@ -221,19 +233,29 @@ func refreshCachedContracts(ctx context.Context, root string, opts IndexOptions,
 		return BuildResult{}, false, e
 	}
 	defer func() { err = errors.Join(err, lock.Release()) }()
+	// Decode the plan under the same lock as its artifacts. Hashing the large
+	// documents can proceed while the plan identifies the likely source edit.
 	var reads sync.WaitGroup
-	var valid [3]bool
-	for i := range valid {
+	var sums [3][sha256.Size]byte
+	for i := range sums {
 		reads.Go(func() {
-			b, ok := readEditBytes(artifacts[i].path)
-			valid[i] = ok && sha256.Sum256(b) == plan.Digests[i]
-			artifacts[i].data = b
+			if data, ok := readEditBytes(artifacts[i].path); ok {
+				artifacts[i].data = data
+				sums[i] = sha256.Sum256(data)
+			}
 		})
+	}
+	plan := readContractEdits(planPath)
+	if plan == nil {
+		reads.Wait()
+		return
 	}
 	at, data := plan.predictContractEdit(root)
 	reads.Wait()
-	if !valid[0] || !valid[1] || !valid[2] {
-		return
+	for i, sum := range sums {
+		if artifacts[i].data == nil || sum != plan.Digests[i] {
+			return
+		}
 	}
 	validate := func(ctx context.Context) error {
 		var hints indexCacheScanHints
@@ -257,11 +279,11 @@ func refreshCachedContracts(ctx context.Context, root string, opts IndexOptions,
 		if !plan.applyResponseEdit(at, data, artifacts) && !plan.applySchemaEdit(at, data, artifacts) {
 			return
 		}
-		b, ok := encodeContractEdits(plan)
-		if !ok {
-			return
+		// The documents are immutable now. Their checksums can run alongside
+		// the private writes, before the transaction flushes any candidates.
+		artifacts[3].encode = func() ([]byte, error) {
+			return plan.encodeUpdatedContracts(artifacts[0].data, artifacts[2].data)
 		}
-		artifacts[3].data = b
 		if embedCandidate != "" {
 			artifacts[4].data = artifacts[2].data
 		}
@@ -271,7 +293,7 @@ func refreshCachedContracts(ctx context.Context, root string, opts IndexOptions,
 			err = validate(ctx)
 		}
 	}
-	if errors.Is(err, errIndexCacheInputsChanged) {
+	if err == errIndexCacheInputsChanged {
 		return BuildResult{}, false, nil
 	}
 	if err != nil {

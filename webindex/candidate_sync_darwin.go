@@ -13,12 +13,14 @@ import (
 
 // candidateSyncGroup coalesces the drive-cache flush for a set of candidates on one local APFS volume.
 type candidateSyncGroup struct {
+	syncs   sync.WaitGroup
+	failure error
 	mu      sync.Mutex
 	files   []*os.File
 	volumes map[int32]*os.File
 }
 
-// sync retains a candidate handle so source verification can start as soon as all private writes finish.
+// sync starts writeback as each file finishes. A duplicate keeps the file open after the writer returns.
 func (g *candidateSyncGroup) sync(f *os.File) error {
 	if g == nil {
 		return f.Sync()
@@ -27,9 +29,17 @@ func (g *candidateSyncGroup) sync(f *os.File) error {
 	if err != nil {
 		return f.Sync()
 	}
+	candidate := os.NewFile(uintptr(fd), f.Name())
 	g.mu.Lock()
-	g.files = append(g.files, os.NewFile(uintptr(fd), f.Name()))
+	g.files = append(g.files, candidate)
 	g.mu.Unlock()
+	g.syncs.Go(func() {
+		if err := g.syncFile(candidate); err != nil {
+			g.mu.Lock()
+			g.failure = errors.Join(g.failure, err)
+			g.mu.Unlock()
+		}
+	})
 	return nil
 }
 
@@ -65,13 +75,7 @@ func (g *candidateSyncGroup) syncFile(f *os.File) error {
 
 // flush issues the full drive-cache flush after every member has completed fsync.
 func (g *candidateSyncGroup) flush() error {
-	var syncs sync.WaitGroup
-	failures := make([]error, len(g.files))
-	for i, f := range g.files {
-		syncs.Go(func() { failures[i] = g.syncFile(f) })
-	}
-	syncs.Wait()
-	if err := errors.Join(failures...); err != nil {
+	if err := g.wait(); err != nil {
 		return err
 	}
 	for _, f := range g.volumes {
@@ -82,9 +86,17 @@ func (g *candidateSyncGroup) flush() error {
 	return nil
 }
 
-// close releases the volume handles even when another candidate failed preparation.
+// wait reports each writeback error once, including when cleanup runs before flush.
+func (g *candidateSyncGroup) wait() error {
+	g.syncs.Wait()
+	err := g.failure
+	g.failure = nil
+	return err
+}
+
+// close waits for in-flight writes when a staging error bypasses flush.
 func (g *candidateSyncGroup) close() error {
-	var err error
+	err := g.wait()
 	for _, f := range g.files {
 		err = errors.Join(err, f.Close())
 	}

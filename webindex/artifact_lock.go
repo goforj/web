@@ -94,36 +94,36 @@ func acquireArtifactDirectoryLocks(ctx context.Context, encoded []encodedJSONArt
 		processLocal, err := acquireArtifactProcessLock(ctx, lockPath)
 		if err != nil {
 			cause := fmt.Errorf("acquire process-local artifact lock %q: %w", lockPath, err)
-			return nil, joinArtifactLockErrors(cause, releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(cause, releaseArtifactDirectoryLocks(locks))
 		}
 		pending := artifactDirectoryLock{path: lockPath, processLocal: processLocal}
 		if err := ctx.Err(); err != nil {
-			return nil, joinArtifactLockErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			cause := fmt.Errorf("create artifact lock directory %q: %w", directory, err)
-			return nil, joinArtifactLockErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		if err := ctx.Err(); err != nil {
-			return nil, joinArtifactLockErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		file, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644)
 		if err != nil {
 			cause := fmt.Errorf("open artifact lock %q: %w", lockPath, err)
-			return nil, joinArtifactLockErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		pending.file = file
 		if err := ctx.Err(); err != nil {
-			return nil, joinArtifactLockErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(err, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		fileLock, err := acquireArtifactFileLock(ctx, file)
 		if err != nil {
 			cause := fmt.Errorf("acquire artifact lock %q: %w", lockPath, err)
-			return nil, joinArtifactLockErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(cause, abandonArtifactDirectoryLock(pending, false), releaseArtifactDirectoryLocks(locks))
 		}
 		pending.fileLock = fileLock
 		if err := ctx.Err(); err != nil {
-			return nil, joinArtifactLockErrors(err, abandonArtifactDirectoryLock(pending, true), releaseArtifactDirectoryLocks(locks))
+			return nil, joinArtifactErrors(err, abandonArtifactDirectoryLock(pending, true), releaseArtifactDirectoryLocks(locks))
 		}
 		locks = append(locks, pending)
 	}
@@ -147,18 +147,19 @@ func abandonArtifactDirectoryLock(lock artifactDirectoryLock, fileLocked bool) e
 	return errors.Join(releaseErrors...)
 }
 
-// joinArtifactLockErrors preserves the triggering failure while reporting every cleanup failure that could weaken later lock attempts.
-func joinArtifactLockErrors(cause error, cleanupErrors ...error) error {
-	joined := []error{cause}
-	for _, cleanupErr := range cleanupErrors {
-		if cleanupErr != nil {
-			joined = append(joined, cleanupErr)
+// joinArtifactErrors preserves a lone sentinel so callers can distinguish a cache miss from a concurrent I/O failure.
+func joinArtifactErrors(errs ...error) error {
+	var single error
+	for _, err := range errs {
+		if err == nil {
+			continue
 		}
+		if single != nil {
+			return errors.Join(errs...)
+		}
+		single = err
 	}
-	if len(joined) == 1 {
-		return cause
-	}
-	return errors.Join(joined...)
+	return single
 }
 
 // acquireArtifactProcessLock serializes goroutines before advisory locking because process-associated lock implementations cannot protect same-process publishers.

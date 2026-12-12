@@ -321,7 +321,6 @@ func (p *contractEditPlan) applySchemaEdit(file int, data []byte, artifacts []en
 				b, ok := op.loc.patch(artifacts[op.index].data, old, updated)
 				if ok {
 					next[op.index] = b
-					p.Digests[op.index] = sha256.Sum256(b)
 				}
 			})
 		}
