@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // TestArtifactPublicationLockAllowsEmptySets verifies coordinating callers can safely acquire and repeatedly release an empty artifact set.
@@ -108,5 +109,32 @@ func TestArtifactPublicationLockRejectsBlockedParent(t *testing.T) {
 	}
 	if err := lock.Release(); err != nil {
 		t.Fatalf("release repaired-directory lock: %v", err)
+	}
+}
+
+// TestArtifactLockFailureReleasesEarlierDirectories ensures a failed multi-directory publication cannot block the next build.
+func TestArtifactLockFailureReleasesEarlierDirectories(t *testing.T) {
+	root := t.TempDir()
+	first := filepath.Join(root, "a", "manifest.json")
+	second := filepath.Join(root, "b", "openapi.json")
+	blocked := filepath.Join(filepath.Dir(second), artifactLockFilename)
+	if err := os.MkdirAll(blocked, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := AcquireArtifactPublicationLock(t.Context(), first, second); err == nil {
+		t.Fatal("accepted a directory as the second lock file")
+	}
+	if err := os.Remove(blocked); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	lock, err := AcquireArtifactPublicationLock(ctx, first, second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lock.Release(); err != nil {
+		t.Fatal(err)
 	}
 }
