@@ -54,12 +54,11 @@ func NewServer(config ServerConfig) (*Server, error) {
 		return nil, err
 	}
 
+	server := &http.Server{Addr: config.Addr, Handler: adapter}
+	drainNewConnections(server)
 	return &Server{
-		adapter: adapter,
-		httpServer: &http.Server{
-			Addr:    config.Addr,
-			Handler: adapter,
-		},
+		adapter:         adapter,
+		httpServer:      server,
 		shutdownTimeout: shutdownTimeout,
 	}, nil
 }
