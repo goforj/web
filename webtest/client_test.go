@@ -78,3 +78,37 @@ func TestClientFailures(t *testing.T) {
 		})
 	}
 }
+
+// trackedBody records the server-side close of a custom request body.
+type trackedBody struct {
+	io.Reader
+	closed bool
+}
+
+// Close exposes whether the test client released the request body.
+func (body *trackedBody) Close() error {
+	body.closed = true
+	return nil
+}
+
+// TestClientRequestOwnership checks the server boundary when middleware rewrites the request.
+func TestClientRequestOwnership(t *testing.T) {
+	body := &trackedBody{Reader: strings.NewReader("data")}
+	req := httptest.NewRequest(http.MethodPut, "/original?token=private", body)
+	client := webtest.NewClient(failedAssertion{t}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Method = http.MethodGet
+		r.URL.Path = "/rewritten"
+		r.Body = http.NoBody
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	result := client.Do(req)
+	if !body.closed {
+		t.Error("original body left open")
+	}
+	defer func() {
+		if got := recover(); got != "PUT /original: status 204, want 201" {
+			t.Errorf("unexpected diagnostic: %v", got)
+		}
+	}()
+	result.AssertStatus(http.StatusCreated)
+}

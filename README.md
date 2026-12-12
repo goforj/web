@@ -1932,7 +1932,8 @@ fmt.Println(len(group.MiddlewareNames()))
 
 #### <a id="webtest-client-do"></a>webtest.Client.Do
 
-Do runs a custom request with its original context, headers and body.
+Do runs a custom request with its original context and headers.
+Like an HTTP server, Do closes the request body when the handler returns.
 
 #### <a id="webtest-client-get"></a>webtest.Client.Get
 

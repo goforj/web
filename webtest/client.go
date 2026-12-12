@@ -43,13 +43,17 @@ func (c *Client) PostJSON(target string, body any) *Result {
 	return c.Do(req)
 }
 
-// Do runs a custom request with its original context, headers and body.
+// Do runs a custom request with its original context and headers.
+// Like an HTTP server, Do closes the request body when the handler returns.
 // @group Testing
 func (c *Client) Do(req *http.Request) *Result {
 	c.t.Helper()
-	recorder := httptest.NewRecorder()
-	c.handler.ServeHTTP(recorder, req)
-	return &Result{Recorder: recorder, t: c.t, method: req.Method, path: req.URL.Path}
+	if req.Body != nil {
+		defer req.Body.Close()
+	}
+	result := &Result{Recorder: httptest.NewRecorder(), t: c.t, method: req.Method, path: req.URL.Path}
+	c.handler.ServeHTTP(result.Recorder, req)
+	return result
 }
 
 // Result keeps the recorded response available for assertions beyond status and JSON.
