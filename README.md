@@ -342,7 +342,7 @@ Whiskers in every panel show the observed sample minimum and maximum. The first 
 
 Bars are scaled independently within each panel, and small differences should not be treated as rankings. These are microbenchmarks and loopback ceilings, not production capacity forecasts.
 
-Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `28fb9f29741f`. Build settings: `CGO_ENABLED=1`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:b80980b9a07214f0d946633844536b08c877239da040c76c96ff8346fcaabd7c`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.3.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
+Measured with `go1.27.0` on `darwin/arm64` (Apple M4 Max), kernel `Darwin 25.5.0`, revision `65136157116c`. Build settings: `CGO_ENABLED=0`, `GOARM64=v8.0`, `GODEBUG=(unset)`, `GOEXPERIMENT=(unset)`, `GOFLAGS=(unset)`. Benchmark inputs: `sha256:d7309bd35faeb26d6c7bcc8e86863d50099d12baa50e09ab7f64c580a7744bbd`. Dependencies: net/http go1.27.0, GoForj Web local checkout, Echo v5.4.7, Gin v1.12.0, Chi v5.5.0, Gorilla Mux v1.8.1, httprouter v1.3.0, Laravel Go v0.3.0, Goravel v1.18.1-0.20261201083003-79597ac7b892, Goravel Gin v1.18.1-0.20261202094349-bc77abfe49b9.
 
 Fiber is omitted because its `fasthttp` engine is not directly comparable in this shared `net/http` suite. See the [benchmark methodology](docs/bench/README.md) and [recorded sample rows](docs/bench/benchmarks_rows.json).
 
@@ -352,6 +352,33 @@ Regenerate the measurement and image with:
 make bench-svg
 ```
 <!-- bench:embed:end -->
+
+## Test an HTTP handler
+
+Pass your router or any other `http.Handler` to `webtest.NewClient`. Requests run in memory and include the handler's middleware.
+
+```go
+func TestPosts(t *testing.T) {
+	app := echoweb.New()
+	app.Router().GET("/posts", func(r web.Context) error {
+		page, err := web.QueryInt(r, "page", 1)
+		if err != nil {
+			return err
+		}
+		return r.JSON(http.StatusOK, map[string]int{"page": page})
+	})
+
+	client := webtest.NewClient(t, app)
+	var result struct{ Page int }
+	client.Get("/posts").AssertStatus(http.StatusOK).DecodeJSON(&result)
+	if result.Page != 1 {
+		t.Fatalf("page = %d, want 1", result.Page)
+	}
+	client.Get("/posts?page=oops").AssertStatus(http.StatusBadRequest)
+}
+```
+
+Use `PostJSON` to send a JSON body. For custom headers, cookies, or other HTTP methods, pass an `*http.Request` to `client.Do`. Each result exposes the original `httptest.ResponseRecorder` as `Recorder`.
 
 ## API
 
@@ -375,9 +402,10 @@ make bench-svg
 | **Middleware<br>Security** | [CORS](#middleware-cors) · [CORSWithConfig](#middleware-corswithconfig) · [Secure](#middleware-secure) · [SecureWithConfig](#middleware-securewithconfig) |
 | **Middleware<br>Static Files** | [Static](#middleware-static) · [StaticWithConfig](#middleware-staticwithconfig) |
 | **Prometheus** | [Default](#webprometheus-default) · [Handler](#webprometheus-handler) · [Metrics.Handler](#webprometheus-metrics-handler) · [Metrics.Middleware](#webprometheus-metrics-middleware) · [Middleware](#webprometheus-middleware) · [MustNew](#webprometheus-mustnew) · [New](#webprometheus-new) · [RunPushGatewayGatherer](#webprometheus-runpushgatewaygatherer) · [WriteGatheredMetrics](#webprometheus-writegatheredmetrics) |
+| **Request parameters** | [ParamInt64](#paramint64) · [QueryBool](#querybool) · [QueryInt](#queryint) |
 | **Route Reporting** | [BuildRouteEntries](#buildrouteentries) · [RenderRouteTable](#renderroutetable) |
 | **Routing** | [MountRouter](#mountrouter) · [NewRoute](#newroute) · [NewRouteGroup](#newroutegroup) · [NewWebSocketRoute](#newwebsocketroute) · [RegisterRoutes](#registerroutes) · [Route.Handler](#route-handler) · [Route.HandlerName](#route-handlername) · [Route.IsWebSocket](#route-iswebsocket) · [Route.Method](#route-method) · [Route.MiddlewareNames](#route-middlewarenames) · [Route.Middlewares](#route-middlewares) · [Route.Path](#route-path) · [Route.WebSocketHandler](#route-websockethandler) · [Route.WithMiddlewareNames](#route-withmiddlewarenames) · [RouteGroup.MiddlewareNames](#routegroup-middlewarenames) · [RouteGroup.Middlewares](#routegroup-middlewares) · [RouteGroup.RoutePrefix](#routegroup-routeprefix) · [RouteGroup.Routes](#routegroup-routes) · [RouteGroup.WithMiddlewareNames](#routegroup-withmiddlewarenames) |
-| **Testing** | [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) |
+| **Testing** | [Client.Do](#webtest-client-do) · [Client.Get](#webtest-client-get) · [Client.PostJSON](#webtest-client-postjson) · [NewClient](#webtest-newclient) · [NewContext](#webtest-newcontext) · [NewOpenAPIContract](#webtest-newopenapicontract) · [OpenAPIContract.ValidateResponse](#webtest-openapicontract-validateresponse) · [Result.AssertStatus](#webtest-result-assertstatus) · [Result.DecodeJSON](#webtest-result-decodejson) |
 
 
 ## API Reference
@@ -1576,6 +1604,62 @@ fmt.Println(err == nil)
 // true
 ```
 
+### Request parameters
+
+#### <a id="paramint64"></a>ParamInt64
+
+ParamInt64 reads a signed decimal path parameter. Return the error from the handler
+to send HTTP 400 for a missing, malformed or overflowing value.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/users/42", nil)
+ctx := webtest.NewContext(req, nil, "/users/:id", webtest.PathParams{"id": "42"})
+value, err := web.ParamInt64(ctx, "id")
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// 42
+```
+
+#### <a id="querybool"></a>QueryBool
+
+QueryBool reads a boolean using strconv.ParseBool. Only an absent key uses fallback.
+Empty, repeated or invalid values return an HTTP 400 error.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/posts?active=false", nil)
+ctx := webtest.NewContext(req, nil, "/posts", nil)
+value, err := web.QueryBool(ctx, "active", true)
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// false
+```
+
+#### <a id="queryint"></a>QueryInt
+
+QueryInt reads a decimal integer. Only an absent key uses fallback.
+Empty, repeated or invalid values return an HTTP 400 error.
+
+```go
+req := httptest.NewRequest(http.MethodGet, "/posts?page=0", nil)
+ctx := webtest.NewContext(req, nil, "/posts", nil)
+value, err := web.QueryInt(ctx, "page", 1)
+
+if err != nil {
+    panic(err)
+}
+
+fmt.Println(value)
+// 0
+```
+
 ### Route Reporting
 
 #### <a id="buildrouteentries"></a>BuildRouteEntries
@@ -1846,6 +1930,23 @@ fmt.Println(len(group.MiddlewareNames()))
 
 ### Testing
 
+#### <a id="webtest-client-do"></a>webtest.Client.Do
+
+Do runs a custom request with its original context and headers.
+Like an HTTP server, Do closes the request body when the handler returns.
+
+#### <a id="webtest-client-get"></a>webtest.Client.Get
+
+Get sends a GET through the handler without opening a network connection.
+
+#### <a id="webtest-client-postjson"></a>webtest.Client.PostJSON
+
+PostJSON encodes body as JSON and sets the request content type.
+
+#### <a id="webtest-newclient"></a>webtest.NewClient
+
+NewClient binds requests to the lifetime of the test. The client does not follow redirects or retain cookies.
+
 #### <a id="webtest-newcontext"></a>webtest.NewContext
 
 NewContext creates a new test context around the provided request/recorder pair.
@@ -1869,6 +1970,14 @@ Pass the request that produced the response, using a server URL from the documen
 HEAD and 304 responses are checked for status and headers. When validation reads a body successfully,
 it closes the original stream and replaces it with a readable copy. Pass a decoded body when you are
 testing an encoded response. Each call requires its own response.
+
+#### <a id="webtest-result-assertstatus"></a>webtest.Result.AssertStatus
+
+AssertStatus stops the test before an unexpected error response can be decoded as success.
+
+#### <a id="webtest-result-decodejson"></a>webtest.Result.DecodeJSON
+
+DecodeJSON decodes a single JSON value into dst without consuming the recorded response.
 <!-- api:embed:end -->
 
 ## Development

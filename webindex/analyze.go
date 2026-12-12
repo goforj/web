@@ -128,6 +128,21 @@ func analyzeHandlerWithTypes(fn *ast.FuncDecl, schemaContext handlerSchemaContex
 			return true
 		}
 
+		switch sel.Sel.Name {
+		case "ParamInt64", "QueryInt", "QueryBool":
+			if len(call.Args) < 2 || !packageCall(call, schemaContext.Imports, "goforj.dev/web", sel.Sel.Name) {
+				return true
+			}
+			if api, ok := contextAPIForReceiver(call.Args[0], contextReceivers); !ok || api != contextAPIWeb {
+				return true
+			}
+			if sel.Sel.Name == "ParamInt64" {
+				recordParameter(&out.PathParams, &out.Dynamic, pathSeen, call.Args[1:], localConstants, "path", true, "high")
+			} else if len(call.Args) == 3 {
+				recordParameter(&out.QueryParams, &out.Dynamic, querySeen, call.Args[1:2], localConstants, "query", false, "high")
+			}
+			return true
+		}
 		if len(call.Args) == 2 && packageCall(call, schemaContext.Imports, "goforj.dev/web", "BindValid") {
 			if api, ok := contextAPIForReceiver(call.Args[0], contextReceivers); ok && api == contextAPIWeb {
 				body := schemaContext.Inputs.inputBody(call.Args[1])
