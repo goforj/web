@@ -12,6 +12,7 @@ import (
 // handler returns. The Context method returns the cancellation-safe standard
 // library context for work that needs to cross goroutine boundaries.
 type Context interface {
+	HTMX
 	Context() context.Context
 	Method() string
 	Path() string
@@ -43,6 +44,21 @@ type Context interface {
 	Redirect(code int, url string) error
 	StatusCode() int
 	Native() any
+}
+
+// HTMX exposes opt-in htmx request checks and full-page redirects.
+// Request headers describe the desired representation and never establish identity.
+type HTMX interface {
+	// IsHTMX reports whether HX-Request is true, including boosted navigation.
+	IsHTMX() bool
+	// HTMXTarget returns the raw HX-Target element ID, or an empty string if absent.
+	HTMXTarget() string
+	// IsHTMXHistoryRestore reports whether the client requested a history restoration.
+	IsHTMXHistoryRestore() bool
+	// IsHTMXTarget matches a nonempty element ID for a fragment, excluding history restores.
+	IsHTMXTarget(id string) bool
+	// HTMXRedirect sends HX-Redirect and a 204 response for a full browser navigation.
+	HTMXRedirect(location string) error
 }
 
 type contextSetter interface {
