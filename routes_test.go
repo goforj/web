@@ -135,6 +135,7 @@ func (r *stubRouter) Group(prefix string, middleware ...Middleware) Router {
 }
 
 type routeTestContext struct {
+	HTMX
 	recorder *httptest.ResponseRecorder
 	response routeTestResponse
 }

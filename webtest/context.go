@@ -34,6 +34,7 @@ var _ web.Context = (*Context)(nil)
 // req := httptest.NewRequest(http.MethodGet, "/users/42?expand=roles", nil)
 // ctx := webtest.NewContext(req, nil, "/users/:id", webtest.PathParams{"id": "42"})
 // fmt.Println(ctx.Param("id"), ctx.Query("expand"))
+//
 //	// 42 roles
 func NewContext(request *http.Request, recorder *httptest.ResponseRecorder, path string, pathParams PathParams) *Context {
 	if request == nil {
@@ -108,6 +109,32 @@ func (c *Context) Query(name string) string {
 
 func (c *Context) Header(name string) string {
 	return c.request.Header.Get(name)
+}
+
+// IsHTMX checks the current request only when the handler asks.
+func (c *Context) IsHTMX() bool {
+	return strings.EqualFold(c.Header("Hx-Request"), "true")
+}
+
+// HTMXTarget returns the target element ID supplied by htmx.
+func (c *Context) HTMXTarget() string {
+	return c.Header("Hx-Target")
+}
+
+// IsHTMXHistoryRestore identifies requests that need the full page for browser history.
+func (c *Context) IsHTMXHistoryRestore() bool {
+	return strings.EqualFold(c.Header("Hx-History-Restore-Request"), "true")
+}
+
+// IsHTMXTarget limits fragment responses to the intended element outside history restoration.
+func (c *Context) IsHTMXTarget(id string) bool {
+	return id != "" && c.IsHTMX() && c.HTMXTarget() == id && !c.IsHTMXHistoryRestore()
+}
+
+// HTMXRedirect lets htmx handle the redirect before the browser follows a 3xx response.
+func (c *Context) HTMXRedirect(location string) error {
+	c.SetHeader("Hx-Redirect", location)
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (c *Context) Cookie(name string) (*http.Cookie, error) {

@@ -467,7 +467,9 @@ func (r *countingRegisterer) Register(prometheus.Collector) error {
 func (*countingRegisterer) MustRegister(...prometheus.Collector) {}
 func (*countingRegisterer) Unregister(prometheus.Collector) bool { return false }
 
-type requestOnlyContext struct{}
+type requestOnlyContext struct {
+	web.HTMX
+}
 
 func (requestOnlyContext) Context() context.Context              { return context.Background() }
 func (requestOnlyContext) Method() string                        { return http.MethodGet }

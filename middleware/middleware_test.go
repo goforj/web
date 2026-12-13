@@ -2007,7 +2007,9 @@ func (r *fancyRecorder) Push(target string, _ *http.PushOptions) error {
 	return nil
 }
 
-type requestIsHTTPOnlyContext struct{}
+type requestIsHTTPOnlyContext struct {
+	web.HTMX
+}
 
 func (requestIsHTTPOnlyContext) Context() context.Context              { return context.Background() }
 func (requestIsHTTPOnlyContext) Method() string                        { return http.MethodGet }
@@ -2053,6 +2055,8 @@ func (c *detachingMutableContext) DetachedContext() (web.Context, func()) {
 }
 
 type mutableContext struct {
+	web.HTMX
+
 	request *http.Request
 	writer  http.ResponseWriter
 	values  map[string]any
@@ -2361,6 +2365,8 @@ func TestRecoverWithConfigCanSwallowError(t *testing.T) {
 }
 
 type stubContext struct {
+	web.HTMX
+
 	headers http.Header
 	values  map[string]any
 }
