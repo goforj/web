@@ -314,3 +314,28 @@ func TestContextRequestEdgeHelpers(t *testing.T) {
 	})
 
 }
+
+// TestHTMXSessionRedirect checks fragment selection and the recorded login redirect.
+func TestHTMXSessionRedirect(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/posts", nil)
+	rec := httptest.NewRecorder()
+	r := NewContext(req, rec, "/posts", nil)
+	if r.IsHTMX() || r.IsHTMXTarget("posts") {
+		t.Fatal("plain GET selected a fragment")
+	}
+	req.Header.Set("HX-Request", "true")
+	req.Header.Set("HX-Target", "posts")
+	if !r.IsHTMX() || r.HTMXTarget() != "posts" || !r.IsHTMXTarget("posts") {
+		t.Fatal("expected a posts fragment")
+	}
+	req.Header.Set("HX-History-Restore-Request", "true")
+	if !r.IsHTMXHistoryRestore() || r.IsHTMXTarget("posts") {
+		t.Fatal("history restore selected a fragment")
+	}
+	if err := r.HTMXRedirect("/login"); err != nil {
+		t.Fatal(err)
+	}
+	if rec.Code != http.StatusNoContent || rec.Header().Get("HX-Redirect") != "/login" {
+		t.Fatalf("unexpected htmx redirect %v", rec)
+	}
+}
