@@ -17,15 +17,21 @@ type Diagnostic struct {
 }
 
 // relativizeManifestPaths keeps generated artifacts portable across checkout roots and machines.
-func relativizeManifestPaths(root string, manifest *Manifest) {
+func relativizeManifestPaths(root string, manifest *Manifest, external map[string]string) {
+	source := func(file string) string {
+		if pkg := external[file]; pkg != "" {
+			return pkg + "/" + filepath.Base(file)
+		}
+		return relativeSourcePath(root, file)
+	}
 	for i := range manifest.Operations {
-		manifest.Operations[i].Handler.File = relativeSourcePath(root, manifest.Operations[i].Handler.File)
+		manifest.Operations[i].Handler.File = source(manifest.Operations[i].Handler.File)
 		for middlewareIndex := range manifest.Operations[i].middlewareProvenance {
-			manifest.Operations[i].middlewareProvenance[middlewareIndex].File = relativeSourcePath(root, manifest.Operations[i].middlewareProvenance[middlewareIndex].File)
+			manifest.Operations[i].middlewareProvenance[middlewareIndex].File = source(manifest.Operations[i].middlewareProvenance[middlewareIndex].File)
 		}
 	}
 	for i := range manifest.Diagnostics {
-		manifest.Diagnostics[i].File = relativeSourcePath(root, manifest.Diagnostics[i].File)
+		manifest.Diagnostics[i].File = source(manifest.Diagnostics[i].File)
 	}
 }
 

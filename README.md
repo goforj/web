@@ -266,6 +266,7 @@ Set `RouteCompositionPath` to the source file that assembles the application rou
 manifest, err := webindex.RunCached(context.Background(), webindex.IndexOptions{
 	Root:                 ".",
 	RouteCompositionPath: "internal/http/routes.go",
+	ProviderPackages:     []string{"example.com/accounts"},
 	OutPath:              "build/webindex.json",
 	DiagnosticsPath:      "build/webindex.diagnostics.json",
 	OpenAPIPath:           "build/openapi.json",
@@ -276,6 +277,8 @@ if err != nil {
 }
 log.Printf("indexed %d operations", len(manifest.Operations))
 ```
+
+Use `ProviderPackages` when a mounted controller lives in a dependency. List its Go import path. The indexer follows only the methods mounted by the selected composition. Omit this field for Project-only indexing.
 
 `RunCached` reuses a content-validated analysis snapshot while artifact publication remains changed-only; use `Run` when persistent caching is unnecessary. `Strict` promotes unresolved source evidence into an error instead of publishing an ambiguous contract. The returned manifest still contains structured diagnostics for reporting.
 

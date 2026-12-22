@@ -32,6 +32,8 @@ type IndexOptions struct {
 	OpenAPIPath          string
 	OpenAPI              OpenAPIOptions
 	RouteCompositionPath string
+	// ProviderPackages lists dependency import paths to inspect when mounted by the selected composition.
+	ProviderPackages []string
 	// BuildTags selects the same conditional source for syntax discovery and focused Go type loading.
 	BuildTags []string
 	Strict    bool
@@ -180,6 +182,11 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 	if err != nil {
 		return Manifest{}, err
 	}
+	providers, err := scope.loadProviders(ctx, fset, opts)
+	if err != nil {
+		return Manifest{}, err
+	}
+	parsed = append(parsed, providers...)
 	routes, handlers, prefixes, mapping := discoverRoutesAndHandlers(fset, parsed, scope)
 	handlersByName := indexHandlersByName(handlers)
 	handlerFiles := selectedHandlerFiles(routes, handlersByName)
@@ -258,7 +265,7 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 		Schemas:     collectSchemas(typedSchemas),
 		Diagnostics: diagnostics,
 	}
-	relativizeManifestPaths(root, &manifest)
+	relativizeManifestPaths(root, &manifest, scope.external)
 	sortDiagnostics(manifest.Diagnostics)
 	if invalid := publicationBlockingDiagnostics(manifest.Diagnostics, opts.Strict); len(invalid) > 0 {
 		return manifest, &DiagnosticsError{Diagnostics: invalid}
