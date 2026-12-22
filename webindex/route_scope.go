@@ -14,6 +14,7 @@ import (
 
 // routeScope represents the selected App boundary used to exclude route providers owned by other entrypoints.
 type routeScope struct {
+	external        map[string]string
 	active          bool
 	compositionFile string
 	root            string
@@ -747,6 +748,9 @@ func (s routeScope) includesGroupCall(path string, position token.Pos) bool {
 
 // packageImportPath identifies parsed packages by module import path, preventing equal package names in separate app trees from being treated as the same provider.
 func (s routeScope) packageImportPath(filePath string) string {
+	if path := s.external[filePath]; path != "" {
+		return path
+	}
 	if s.root == "" || s.modulePath == "" {
 		return ""
 	}

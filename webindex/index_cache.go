@@ -195,6 +195,7 @@ type indexCacheBuildModuleIdentity struct {
 // indexCacheOptionIdentity includes every caller choice that can alter returned or published contract bytes.
 type indexCacheOptionIdentity struct {
 	RouteCompositionPath string
+	ProviderPackages     []string
 	BuildTags            []string
 	Strict               bool
 	ManifestArtifact     bool
@@ -1177,6 +1178,7 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 		return indexCacheInputIdentities{}, false, nil
 	}
 	optionData, err := json.Marshal(indexCacheOptionIdentity{
+		ProviderPackages:     options.ProviderPackages,
 		RouteCompositionPath: normalizedIndexCacheCompositionPath(root, options.RouteCompositionPath),
 		BuildTags:            normalizeSourceBuildTags(options.BuildTags),
 		Strict:               options.Strict,
@@ -1298,6 +1300,9 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 		return indexCacheInputIdentities{}, false, nil
 	}
 	writeIndexCacheHashBytes(dependencyDigest, buildTags)
+	for _, path := range options.ProviderPackages {
+		writeIndexCacheHashString(dependencyDigest, path)
+	}
 
 	for _, source := range sources {
 		writeIndexCacheHashString(digest, source.root)

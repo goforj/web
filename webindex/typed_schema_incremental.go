@@ -525,7 +525,7 @@ func typedSchemaModuleSnapshotsFromInputs(root string, inputs []indexCacheInputF
 }
 
 // typedSchemaLoadedPackagesMatchSnapshot rejects package files or module identities that were not part of the immutable cache fingerprint.
-func typedSchemaLoadedPackagesMatchSnapshot(root string, loaded []*packages.Package, sourceSnapshot map[string][]byte, moduleSnapshots []typedSchemaModuleSnapshot) bool {
+func typedSchemaLoadedPackagesMatchSnapshot(root string, loaded []*packages.Package, sourceSnapshot map[string][]byte, moduleSnapshots []typedSchemaModuleSnapshot, providerFiles map[string]string) bool {
 	if sourceSnapshot == nil {
 		return true
 	}
@@ -547,7 +547,15 @@ func typedSchemaLoadedPackagesMatchSnapshot(root string, loaded []*packages.Pack
 		if selected[pkg] && len(pkg.CompiledGoFiles) == 0 {
 			return false
 		}
-		if local || selected[pkg] {
+		// Versioned providers follow the same module identity as other imports.
+		// Match every selected file against discovery before accepting that identity.
+		if selected[pkg] && !local && pkg.Module != nil && pkg.Module.Version != "" {
+			for _, name := range pkg.CompiledGoFiles {
+				if path, ok := providerFiles[name]; !ok || path != pkg.PkgPath {
+					return false
+				}
+			}
+		} else if local || selected[pkg] {
 			if !typedSchemaLoadedPackageModuleMatchesSnapshot(pkg, moduleSnapshots) {
 				return false
 			}
