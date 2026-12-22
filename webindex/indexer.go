@@ -182,7 +182,8 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 	if err != nil {
 		return Manifest{}, err
 	}
-	providers, err := scope.loadProviders(ctx, fset, opts)
+	sourceOverlay := cachePackageOverlay(cache)
+	providers, err := scope.loadProviders(ctx, fset, opts, sourceOverlay)
 	if err != nil {
 		return Manifest{}, err
 	}
@@ -191,7 +192,6 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 	handlersByName := indexHandlersByName(handlers)
 	handlerFiles := selectedHandlerFiles(routes, handlersByName)
 	contractExpressions := selectedHandlerContractExpressions(routes, handlersByName, fset)
-	sourceOverlay := cachePackageOverlay(cache)
 	var loadedPackages []*packages.Package
 	var typedSchemas *typedSchemaRegistry
 	var typedState *typedSchemaIncrementalState
@@ -236,7 +236,7 @@ func runIndexSnapshot(ctx context.Context, root string, opts IndexOptions, cache
 		}
 		if cache != nil {
 			moduleSnapshots, snapshotsValid := typedSchemaModuleSnapshotsFromInputs(root, cache.inputFiles)
-			if !snapshotsValid || !typedSchemaLoadedPackagesMatchSnapshot(root, loadedPackages, sourceOverlay, moduleSnapshots) {
+			if !snapshotsValid || !typedSchemaLoadedPackagesMatchSnapshot(root, loadedPackages, sourceOverlay, moduleSnapshots, scope.external) {
 				return Manifest{}, errIndexCacheInputsChanged
 			}
 		}

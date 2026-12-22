@@ -690,29 +690,45 @@ func TestTypedSchemaLoadedPackagesMatchSnapshot(t *testing.T) {
 		rootFile:       []byte("package application\n"),
 		dependencyFile: []byte("package dependency\n"),
 	}
-	if !typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{application}, sourceSnapshot, snapshots) {
+	providerFile := filepath.Join(t.TempDir(), "provider.go")
+	provider := &packages.Package{
+		PkgPath:         "example.com/provider",
+		CompiledGoFiles: []string{providerFile},
+		Module:          &packages.Module{Path: "example.com/provider", Version: "v1.0.0"},
+		Imports:         map[string]*packages.Package{dependency.PkgPath: dependency},
+	}
+	selected := []*packages.Package{provider}
+	files := map[string]string{providerFile: provider.PkgPath}
+	if !typedSchemaLoadedPackagesMatchSnapshot(root, selected, sourceSnapshot, snapshots, files) {
+		t.Fatal("versioned provider discovered at the same path was rejected")
+	}
+	files[providerFile] = "example.com/other"
+	if typedSchemaLoadedPackagesMatchSnapshot(root, selected, sourceSnapshot, snapshots, files) {
+		t.Fatal("versioned provider from another package was accepted")
+	}
+	if !typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{application}, sourceSnapshot, snapshots, nil) {
 		t.Fatal("captured package graph was rejected")
 	}
-	if !typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{nil}, nil, nil) {
+	if !typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{nil}, nil, nil, nil) {
 		t.Fatal("absent source snapshot should disable immutable-package validation")
 	}
-	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{nil}, sourceSnapshot, snapshots) {
+	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{nil}, sourceSnapshot, snapshots, nil) {
 		t.Fatal("nil loaded package was accepted")
 	}
 
 	withoutFiles := *application
 	withoutFiles.CompiledGoFiles = nil
-	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{&withoutFiles}, sourceSnapshot, snapshots) {
+	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{&withoutFiles}, sourceSnapshot, snapshots, nil) {
 		t.Fatal("selected package without compiled files was accepted")
 	}
 	missingSource := cloneTypedSchemaSourceSnapshot(sourceSnapshot)
 	delete(missingSource, rootFile)
-	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{application}, missingSource, snapshots) {
+	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{application}, missingSource, snapshots, nil) {
 		t.Fatal("package file missing from source snapshot was accepted")
 	}
 	wrongModule := *application
 	wrongModule.Module = &packages.Module{Path: "example.com/other", Main: true, Dir: root}
-	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{&wrongModule}, sourceSnapshot, snapshots) {
+	if typedSchemaLoadedPackagesMatchSnapshot(root, []*packages.Package{&wrongModule}, sourceSnapshot, snapshots, nil) {
 		t.Fatal("package from uncaptured module identity was accepted")
 	}
 }

@@ -12,7 +12,7 @@ import (
 )
 
 // loadProviders follows only explicitly selected imports mounted in this App.
-func (s *routeScope) loadProviders(ctx context.Context, fset *token.FileSet, opts IndexOptions) ([]*parsedFile, error) {
+func (s *routeScope) loadProviders(ctx context.Context, fset *token.FileSet, opts IndexOptions, overlay map[string][]byte) ([]*parsedFile, error) {
 	var paths []string
 	for _, path := range opts.ProviderPackages {
 		if path == "" || slices.Contains(paths, path) || path == s.modulePath || strings.HasPrefix(path, s.modulePath+"/") {
@@ -33,6 +33,7 @@ func (s *routeScope) loadProviders(ctx context.Context, fset *token.FileSet, opt
 		Dir:        s.root,
 		Mode:       packages.NeedName | packages.NeedFiles,
 		BuildFlags: sourceBuildFlags(opts.BuildTags),
+		Overlay:    overlay,
 	}, paths...)
 	if err != nil {
 		return nil, err
@@ -47,7 +48,11 @@ func (s *routeScope) loadProviders(ctx context.Context, fset *token.FileSet, opt
 			return nil, fmt.Errorf("load route provider %s: %s", pkg.PkgPath, pkg.Errors[0])
 		}
 		for _, path := range pkg.GoFiles {
-			file, err := parser.ParseFile(fset, path, nil, parser.ParseComments|parser.SkipObjectResolution)
+			var source any
+			if data, ok := overlay[path]; ok {
+				source = data
+			}
+			file, err := parser.ParseFile(fset, path, source, parser.ParseComments|parser.SkipObjectResolution)
 			if err != nil {
 				return nil, err
 			}
