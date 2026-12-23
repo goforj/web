@@ -571,6 +571,8 @@ import (
  "example.com/site/posts"
  "goforj.dev/web"
 )
+var path string
+func socket(web.Context, web.WebSocketConn) error { return nil }
 type Preview struct{ path string }
 func (p *Preview) Routes() []web.Route {
 	return []web.Route{web.NewRoute("GET", p.path, p.Show)}
@@ -587,7 +589,8 @@ func ProvideRoutes(c *posts.Controller, preview *Preview) []web.RouteGroup {
 		{"decorator and unmounted provider", "", ""},
 		{"mounted provider", "routes.Mount(c.PreviewRoutes())", "posts/routes.go"},
 		{"same file provider", "routes.Mount(preview.Routes())", "app/routes.go"},
-		{"inline websocket", `routes.Mount([]web.Route{web.NewWebSocketRoute(path, socket)})`, "app/routes.go"},
+		{"mounted websocket", `routes.Mount([]web.Route{web.NewWebSocketRoute("/events", socket)})`, ""},
+		{"dynamic websocket", `routes.Mount([]web.Route{web.NewWebSocketRoute(path, socket)})`, "app/routes.go"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			writeFixtureFiles(t, root, map[string]string{"app/routes.go": composition + tc.extra + "\n return routes.Groups()\n}"})
