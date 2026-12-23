@@ -11,18 +11,19 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-// loadProviders follows only explicitly selected imports mounted in this App.
+// loadProviders follows only controller imports mounted in this App.
 func (s *routeScope) loadProviders(ctx context.Context, fset *token.FileSet, opts IndexOptions, overlay map[string][]byte) ([]*parsedFile, error) {
 	var paths []string
-	for _, path := range opts.ProviderPackages {
-		if path == "" || slices.Contains(paths, path) || path == s.modulePath || strings.HasPrefix(path, s.modulePath+"/") {
+	for _, provider := range s.providers {
+		path := provider.ImportPath
+		if path == "" || path == s.modulePath || strings.HasPrefix(path, s.modulePath+"/") {
 			continue
 		}
-		for _, provider := range s.providers {
-			if path == provider.ImportPath {
-				paths = append(paths, path)
-				break
-			}
+		if !opts.DiscoverProviders && !slices.Contains(opts.ProviderPackages, path) {
+			continue
+		}
+		if !slices.Contains(paths, path) {
+			paths = append(paths, path)
 		}
 	}
 	if len(paths) == 0 {

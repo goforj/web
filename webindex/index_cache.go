@@ -196,6 +196,7 @@ type indexCacheBuildModuleIdentity struct {
 type indexCacheOptionIdentity struct {
 	RouteCompositionPath string
 	ProviderPackages     []string
+	DiscoverProviders    bool
 	BuildTags            []string
 	Strict               bool
 	ManifestArtifact     bool
@@ -1179,6 +1180,7 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 	}
 	optionData, err := json.Marshal(indexCacheOptionIdentity{
 		ProviderPackages:     options.ProviderPackages,
+		DiscoverProviders:    options.DiscoverProviders,
 		RouteCompositionPath: normalizedIndexCacheCompositionPath(root, options.RouteCompositionPath),
 		BuildTags:            normalizeSourceBuildTags(options.BuildTags),
 		Strict:               options.Strict,
@@ -1300,6 +1302,9 @@ func scanIndexCacheInputs(ctx context.Context, root string, options IndexOptions
 		return indexCacheInputIdentities{}, false, nil
 	}
 	writeIndexCacheHashBytes(dependencyDigest, buildTags)
+	if options.DiscoverProviders {
+		writeIndexCacheHashString(dependencyDigest, "discover-mounted-providers")
+	}
 	for _, path := range options.ProviderPackages {
 		writeIndexCacheHashString(dependencyDigest, path)
 	}

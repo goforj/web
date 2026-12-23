@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"golang.org/x/mod/module"
 )
 
 // routeScope represents the selected App boundary used to exclude route providers owned by other entrypoints.
@@ -1731,6 +1733,12 @@ func importPathsByAlias(pf *parsedFile) map[string]string {
 		alias := path.Base(importPath)
 		if spec.Name != nil {
 			alias = spec.Name.Name
+		} else if strings.HasPrefix(alias, "v") {
+			if prefix, major, ok := module.SplitPathVersion(importPath); ok && major != "" {
+				if name := path.Base(prefix); imports[name] == "" {
+					imports[name] = importPath
+				}
+			}
 		}
 		if alias == "_" || alias == "." {
 			continue
