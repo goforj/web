@@ -34,6 +34,8 @@ type IndexOptions struct {
 	RouteCompositionPath string
 	// ProviderPackages lists dependency import paths to inspect when mounted by the selected composition.
 	ProviderPackages []string
+	// DiscoverProviders inspects all mounted dependency controllers, ignoring the ProviderPackages allowlist.
+	DiscoverProviders bool
 	// BuildTags selects the same conditional source for syntax discovery and focused Go type loading.
 	BuildTags []string
 	Strict    bool

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// discoveredRoute preserves source and provider identity until composition scoping can decide whether the route belongs to the selected App.
+// discoveredRoute retains the handler and provider identities needed to resolve a mounted route.
 type discoveredRoute struct {
 	MethodExpr            string
 	Path                  string
@@ -93,6 +93,7 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 	}
 
 	for _, pf := range parsed {
+		composition := scope.active && filepath.ToSlash(filepath.Clean(pf.Path)) == scope.compositionFile
 		imports := sourceImportPathsByAlias(pf.File)
 		for _, decl := range pf.File.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
@@ -118,8 +119,13 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 				continue
 			}
 			provider := routeProviderFromDeclaration(pf, fn, scope)
-			providerBinding, providerBindingKnown := providerMiddlewareBindingForDeclaration(fn, provider, mapping, imports)
 			providerFlowRequired := provider.Receiver != "" && strings.HasSuffix(provider.Method, "Routes") && scope.includesProvider(provider)
+			// Outside the composition file only mounted providers can declare routes.
+			// Helpers that rebuild routes to attach middleware have no paths to validate.
+			if scope.active && !composition && !providerFlowRequired {
+				continue
+			}
+			providerBinding, providerBindingKnown := providerMiddlewareBindingForDeclaration(fn, provider, mapping, imports)
 			providerFlow := returnedRouteFlow{Supported: true}
 			if providerFlowRequired {
 				providerFlow = returnedRouteCalls(fn, imports)
@@ -174,6 +180,10 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 						return true
 					}
 					if _, returned := providerFlow.Calls[call.Pos()]; !returned {
+						return true
+					}
+				} else if composition && constructor != "NewRouteGroup" {
+					if _, mounted := scope.inlineRoutes[call.Pos()]; !mounted {
 						return true
 					}
 				}
@@ -239,10 +249,8 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 						Line:                  pos.Line,
 						CallPos:               call.Pos(),
 					}
-					if scope.includesRoute(route) {
-						appendVariadicMiddlewareDiagnostic(call, dynamicMiddleware)
-						routes = append(routes, route)
-					}
+					appendVariadicMiddlewareDiagnostic(call, dynamicMiddleware)
+					routes = append(routes, route)
 				case "NewWebSocketRoute":
 					if len(call.Args) < 2 {
 						return true
@@ -282,10 +290,8 @@ func discoverRoutesAndHandlers(fset *token.FileSet, parsed []*parsedFile, scope 
 						Line:                  pos.Line,
 						CallPos:               call.Pos(),
 					}
-					if scope.includesRoute(route) {
-						appendVariadicMiddlewareDiagnostic(call, dynamicMiddleware)
-						routes = append(routes, route)
-					}
+					appendVariadicMiddlewareDiagnostic(call, dynamicMiddleware)
+					routes = append(routes, route)
 				case "NewRouteGroup":
 					if scope.includesGroupCall(pf.Path, call.Pos()) && len(call.Args) > 0 {
 						appendVariadicMiddlewareDiagnostic(call, call.Ellipsis != token.NoPos && len(call.Args) > 2)

@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"golang.org/x/mod/module"
 )
 
 // routeScope represents the selected App boundary used to exclude route providers owned by other entrypoints.
@@ -707,18 +709,6 @@ func isRouteGroupCall(call *ast.CallExpr, imports map[string]string) bool {
 func isDirectRouteCall(call *ast.CallExpr, imports map[string]string) bool {
 	name, ok := frameworkConstructorName(call, imports)
 	return ok && (name == "NewRoute" || name == "NewWebSocketRoute")
-}
-
-// includesRoute accepts only the exact provider methods reachable from the selected composition file while still allowing routes declared inline there.
-func (s routeScope) includesRoute(route discoveredRoute) bool {
-	if !s.active {
-		return true
-	}
-	if filepath.ToSlash(filepath.Clean(route.File)) == s.compositionFile {
-		_, included := s.inlineRoutes[route.CallPos]
-		return included
-	}
-	return s.includesProvider(route.Provider)
 }
 
 // includesProvider reports whether a route-producing method is reachable from the selected composition entrypoint.
@@ -1743,6 +1733,12 @@ func importPathsByAlias(pf *parsedFile) map[string]string {
 		alias := path.Base(importPath)
 		if spec.Name != nil {
 			alias = spec.Name.Name
+		} else if strings.HasPrefix(alias, "v") {
+			if prefix, major, ok := module.SplitPathVersion(importPath); ok && major != "" {
+				if name := path.Base(prefix); imports[name] == "" {
+					imports[name] = importPath
+				}
+			}
 		}
 		if alias == "_" || alias == "." {
 			continue
