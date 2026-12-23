@@ -540,3 +540,71 @@ func assertDiagnosticsErrorCode(t *testing.T, err error, code string) {
 	}
 	t.Fatalf("missing diagnostic %s: %+v", code, diagnosticsError.Diagnostics)
 }
+
+// TestRouteDiagnosticsFollowMounts keeps runtime route decoration out of an App's contract
+// while preserving strict checks for dynamic paths that the App actually serves.
+func TestRouteDiagnosticsFollowMounts(t *testing.T) {
+	root := t.TempDir()
+	writeFixtureFiles(t, root, map[string]string{
+		"go.mod": "module example.com/site\n\ngo 1.26\n",
+		"grants/routes.go": `package grants
+import "goforj.dev/web"
+func protect(route web.Route) web.Route {
+	if route.IsWebSocket() {
+		return web.NewWebSocketRoute(route.Path(), route.WebSocketHandler())
+	}
+	return web.NewRoute(route.Method(), route.Path(), route.Handler())
+}`,
+		"posts/routes.go": `package posts
+import "goforj.dev/web"
+type Controller struct{ path string }
+func (c *Controller) Routes() []web.Route {
+	return []web.Route{web.NewRoute("GET", "/posts", c.Show)}
+}
+func (c *Controller) PreviewRoutes() []web.Route {
+	return []web.Route{web.NewRoute("GET", c.path, c.Show)}
+}
+func (c *Controller) Show(r web.Context) error { return r.Text(200,"ok") }`,
+	})
+	const composition = `package app
+import (
+ "example.com/site/posts"
+ "goforj.dev/web"
+)
+type Preview struct{ path string }
+func (p *Preview) Routes() []web.Route {
+	return []web.Route{web.NewRoute("GET", p.path, p.Show)}
+}
+func (p *Preview) Show(r web.Context) error { return r.Text(200,"ok") }
+func ProvideRoutes(c *posts.Controller, preview *Preview) []web.RouteGroup {
+ var routes web.RouteMap
+ routes.Mount(c.Routes())
+`
+	opts := IndexOptions{Root: root, RouteCompositionPath: "app/routes.go", Strict: true}
+	for _, tc := range []struct {
+		name, extra, file string
+	}{
+		{"decorator and unmounted provider", "", ""},
+		{"mounted provider", "routes.Mount(c.PreviewRoutes())", "posts/routes.go"},
+		{"same file provider", "routes.Mount(preview.Routes())", "app/routes.go"},
+		{"inline websocket", `routes.Mount([]web.Route{web.NewWebSocketRoute(path, socket)})`, "app/routes.go"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			writeFixtureFiles(t, root, map[string]string{"app/routes.go": composition + tc.extra + "\n return routes.Groups()\n}"})
+			m, err := Run(t.Context(), opts)
+			if tc.file != "" {
+				assertDiagnosticsErrorCode(t, err, "unsupported_route_path")
+				if len(m.Diagnostics) != 1 || m.Diagnostics[0].File != tc.file {
+					t.Fatalf("unexpected diagnostics: %+v", m.Diagnostics)
+				}
+				return
+			}
+			if err != nil || len(m.Diagnostics) != 0 || len(m.Operations) != 1 || m.Operations[0].Path != "/posts" {
+				t.Fatalf("unexpected index: %v, %d operations, %+v", err, len(m.Operations), m.Diagnostics)
+			}
+		})
+	}
+	opts.RouteCompositionPath = ""
+	_, err := Run(t.Context(), opts)
+	assertDiagnosticsErrorCode(t, err, "unsupported_route_path")
+}
